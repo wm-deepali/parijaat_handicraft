@@ -109,7 +109,17 @@ class CashfreeService
         $res = $this->client()->post($this->baseUrl() . '/orders', $payload);
 
         if (!$res->successful() || !$res->json('payment_session_id')) {
-            throw new \RuntimeException('Cashfree create order failed: ' . ($res->json('message') ?: $res->status()));
+            Log::error('Cashfree create order failed', [
+                'status'   => $res->status(),
+                'response' => $res->json(),
+                'payload'  => $payload,
+            ]);
+
+            throw new \RuntimeException(
+                'Cashfree create order failed: '
+                . ($res->json('message') ?: $res->status())
+                . ($res->json('code') ? ' [' . $res->json('code') . ']' : '')
+            );
         }
 
         return $res->json();

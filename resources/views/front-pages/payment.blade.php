@@ -257,8 +257,8 @@
                             @endif
                             <p class="terms-note">
                                 By continuing, you agree to our
-                                <a href="{{ url('/terms') }}">Terms</a> and
-                                <a href="{{ route('privacy-policy') }}">Privacy Policy</a>.
+                                <a href="#">Terms</a> and
+                                <a href="#">Privacy Policy</a>.
                             </p>
                         </div>
 

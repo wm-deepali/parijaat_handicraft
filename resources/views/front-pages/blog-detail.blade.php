@@ -15,33 +15,12 @@
 
     <main>
         {{-- ================= BANNER ================= --}}
-        <section class="comman-banner">
-            <figure class="banner-media">
-                <img src="{{ asset('assets/images/home/blog.png') }}" alt="" loading="eager" />
-            </figure>
-
-            <div class="banner-top">
-                <div class="container">
-                    <ul class="banner-crumb">
-                        <li><a href="{{ route('home') }}">Home</a></li>
-                        <li><i class="fa-solid fa-chevron-right"></i></li>
-                        <li><a href="{{ route('blogs') }}">Blogs</a></li>
-                        <li><i class="fa-solid fa-chevron-right"></i></li>
-                        <li class="current">{{ $blog->title }}</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="container">
-                <div class="banner-content">
-                    <h1>{{ $blog->title }}</h1>
-                    <p>
-                        @if($blog->category){{ $blog->category }} &nbsp;·&nbsp; @endif{{ $date->format('d M Y') }}
-                        &nbsp;·&nbsp; {{ $blog->read_time }} min read
-                    </p>
-                </div>
-            </div>
-        </section>
+        @include('partials.page-banner', [
+            'key' => 'blog-detail',
+            'title' => $blog->title,
+            'subtitle' => collect([$blog->category, $date->format('d M Y'), $blog->read_time . ' min read'])->filter()->implode('  ·  '),
+            'crumbs' => [['label' => 'Blogs', 'url' => route('blogs')]],
+        ])
 
         {{-- ================= SEC A : ARTICLE + SIDEBAR ================= --}}
         <section class="blogd-secA">

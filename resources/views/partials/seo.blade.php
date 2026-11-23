@@ -20,15 +20,35 @@
     };
 
     $fallbackImg = $general->header_logo_url ?: null;
+    $page = max(1, (int) request()->input('page', 1));
 
     $title = $fill($seo->meta_title ?? null) ?: ($__env->hasSection('title') ? trim($__env->yieldContent('title')) : null) ?: $site;
+    if ($page > 1) {
+        $title .= ' - Page ' . $page;
+    }
+
     $desc = $fill($seo->meta_description ?? null) ?: (trim($__env->yieldContent('meta_description')) ?: null);
+
+    // canonical: slug based (no query string). Paginated pages canonicalise to themselves.
     $canonical = ($seo->canonical_url ?? null) ?: url()->current();
+    if ($page > 1) {
+        $canonical .= (str_contains($canonical, '?') ? '&' : '?') . 'page=' . $page;
+    }
+
     $robots = ($seo->robots ?? null) ?: 'index, follow';
 
-    // internal search result pages should not be indexed
-    if (request()->filled('q')) {
+    // internal search, sort and filter combinations should not be indexed
+    $filterParams = ['q', 'sort', 'price_min', 'price_max', 'rating', 'availability', 'attr', 'collection', 'occasion'];
+    if (request()->routeIs('products')) {
+        $filterParams = array_merge($filterParams, ['category', 'sub']);
+    }
+    if (collect($filterParams)->contains(fn($k) => request()->filled($k))) {
         $robots = 'noindex, follow';
+    }
+
+    // private / transactional pages
+    if (request()->routeIs('cart', 'checkout*', 'payment*', 'order.success', 'dashboard', 'user.*')) {
+        $robots = 'noindex, nofollow';
     }
 
     $ogTitle = $fill($seo->og_title ?? null) ?: $title;
@@ -64,6 +84,7 @@
     <meta property="og:url" content="{{ $canonical }}" />
     @if ($ogImage)
         <meta property="og:image" content="{{ $ogImage }}" />
+        <meta property="og:image:alt" content="{{ $ogTitle }}" />
     @endif
 
     {{-- Twitter / X --}}
@@ -89,6 +110,19 @@
         @if ($schema)
             <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
         @endif
+    @endif
+
+    {{-- Home: Organization + WebSite (skipped if the admin already saved schema for the home route) --}}
+    @if (request()->routeIs('home') && empty($seo?->schema_markup))
+        <script type="application/ld+json">{!! \App\Support\SchemaBuilder::encode(\App\Support\SchemaBuilder::graph(
+            \App\Support\SchemaBuilder::organization($general, $site),
+            \App\Support\SchemaBuilder::website($site)
+        )) !!}</script>
+    @endif
+
+    {{-- Any controller can pass a ready JSON-LD array as $jsonLd (used by /faqs) --}}
+    @if (!empty($jsonLd))
+        <script type="application/ld+json">{!! \App\Support\SchemaBuilder::encode($jsonLd) !!}</script>
     @endif
 @endif
 

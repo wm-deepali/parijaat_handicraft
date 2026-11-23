@@ -13,17 +13,19 @@ use App\Http\Controllers\Admin\{
     CountryController,
     PaymentController,
     TaxClassController,
-    RedirectController,
     HomePageController,
+    RedirectController,
     CustomerController,
     CategoryController,
     HomeCardController,
     TaxReportController,
+    AboutPageController,
     SystemLogController,
     DashboardController,
     HomeStoryController,
     NdrReportController,
     AttributeController,
+    PageBannerController,
     HomeBannerController,
     StoredCartController,
     CreditNoteController,
@@ -44,6 +46,7 @@ use App\Http\Controllers\Admin\{
     NotificationController,
     CustomizationController,
     ProductReportController,
+    CertificationController,
     CouponEnquiryController,
     AffiliateLinkController,
     EmailTemplateController,
@@ -58,11 +61,14 @@ use App\Http\Controllers\Admin\{
     CustomerWishlistController,
     CancelledInvoiceController,
     CategoryAttributeController,
+    PartnerApplicationController,
 };
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\FrontController;
+use App\Http\Controllers\RegionController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\PincodeController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\WishlistController;
@@ -71,8 +77,10 @@ use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\UserDashboardController;
 // use App\Http\Controllers\RazorpayWebhookController;
-use App\Http\Controllers\RegionController;
 use App\Http\Controllers\CashfreeWebhookController;
+
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 Route::middleware('maintenance.mode')->group(function () {
 
@@ -89,13 +97,14 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::get('/blogs', 'blogs')->name('blogs');
         Route::get('/blog/{slug}', 'blogDetail')->name('blog.show');
         Route::get('/page/{slug}', 'page')->name('page.show');
+        Route::get('/about', 'about')->name('about');
+        Route::get('/certifications', 'certifications')->name('certifications');
+        Route::get('/contact', 'contact')->name('contact');
 
         Route::post('/newsletter/subscribe', 'subscribe')->middleware('throttle:10,1')->name('newsletter.subscribe');
         Route::post('/bulk-enquiry', 'bulkEnquiryStore')->middleware('throttle:5,1')->name('bulk-enquiry.store');
-
-        Route::view('/about', 'front-pages.about')->name('about');
-        Route::view('/contact', 'front-pages.contact')->name('contact');
-        Route::view('/certifications', 'front-pages.certifications')->name('certifications');
+        Route::post('/contact-enquiry', 'contactEnquiryStore')->middleware('throttle:5,1')->name('contact-enquiry.store');
+        Route::post('/partner-application', 'partnerApplicationStore')->middleware('throttle:5,1')->name('partner-application.store');
     });
 
     Route::get('/pincode/check', [PincodeController::class, 'check'])->middleware('throttle:30,1')->name('pincode.check');
@@ -227,6 +236,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('contact-enquiries/{contact_enquiry}', [ContactEnquiryController::class, 'show'])->name('contact-enquiries.show');
         Route::delete('contact-enquiries/{contact_enquiry}', [ContactEnquiryController::class, 'destroy'])->name('contact-enquiries.destroy');
 
+        Route::get('partner-applications', [PartnerApplicationController::class, 'index'])->name('partner-applications.index');
+        Route::get('partner-applications/export', [PartnerApplicationController::class, 'export'])->name('partner-applications.export');
+        Route::delete('partner-applications/bulk-delete', [PartnerApplicationController::class, 'bulkDelete'])->name('partner-applications.bulk-delete');
+        Route::get('partner-applications/{partner_application}', [PartnerApplicationController::class, 'show'])->name('partner-applications.show');
+        Route::delete('partner-applications/{partner_application}', [PartnerApplicationController::class, 'destroy'])->name('partner-applications.destroy');
+
         Route::resource('coupon-enquiries', CouponEnquiryController::class);
         Route::delete('coupon-enquiries/bulk-delete', [CouponEnquiryController::class, 'bulkDelete'])->name('coupon-enquiries.bulk-delete');
         Route::get('coupon-enquiries-export', [CouponEnquiryController::class, 'export'])->name('coupon-enquiries.export');
@@ -256,6 +271,23 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::put('{card}', 'update')->name('update');
                 Route::delete('{card}', 'destroy')->name('destroy');
             });
+
+        Route::prefix('about-page')->name('about.')->controller(AboutPageController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('sections/{key}', 'edit')->name('edit');
+            Route::put('sections/{key}', 'update')->name('update');
+            Route::get('sections/{key}/items', 'items')->name('items');
+            Route::post('sections/{key}/items', 'itemStore')->name('items.store');
+            Route::put('items/{item}', 'itemUpdate')->name('items.update');
+            Route::delete('items/{item}', 'itemDestroy')->name('items.destroy');
+        });
+
+        Route::get('certifications', [CertificationController::class, 'index'])->name('certifications.index');
+        Route::post('certifications', [CertificationController::class, 'store'])->name('certifications.store');
+        Route::put('certifications/{certification}', [CertificationController::class, 'update'])->name('certifications.update');
+        Route::delete('certifications/{certification}', [CertificationController::class, 'destroy'])->name('certifications.destroy');
+
+        Route::resource('page-banners', PageBannerController::class)->only(['index', 'edit', 'update'])->names('page-banners');
 
         Route::resource('product-deals', ProductDealController::class)->except(['show']);
 

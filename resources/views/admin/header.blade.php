@@ -118,27 +118,27 @@
 
         {{-- CONTENT MANAGEMENT --}}
         <li class="{{ request()->routeIs(
-    'admin.page-heroes.*',
+        'admin.page-banners.*',
     'admin.announcements.*',
-    'admin.home-page.*',
-    'admin.home.sliders.*',
-    'admin.home.campaign.*',
-    'admin.home.story.*',
-    'admin.home.reels.*',
-    'admin.offer-modal.*',
-    'admin.about.*',
+    'admin.home.*',
     'admin.faqs.*',
     'admin.blogs.*',
     'admin.pages.*',
-    'admin.teams.*'
+    'admin.about.*',
+    'admin.certifications.*'
 ) ? 'active' : '' }}">
             <a href="#"><i class="fa-solid fa-file-lines"></i> Content Management</a>
             <ul>
                 <li><a href="{{ route('admin.announcements.index') }}">Announcement Bar</a></li>
+                <li><a href="{{ route('admin.page-banners.index') }}">Page Banners</a></li>
                 <li><a href="{{ route('admin.home.index') }}">Home Page Widgets</a></li>
                 <li><a href="{{ route('admin.faqs.index') }}">FAQ</a></li>
                 <li><a href="{{ route('admin.blogs.index') }}">Blog Management</a></li>
                 <li><a href="{{ route('admin.pages.index') }}">Dynamic Pages</a></li>
+                <li><a href="{{ route('admin.about.index') }}">About Page</a></li>
+                <li><a href="{{ route('admin.about.index', ['page' => 'certifications']) }}">Certifications Page</a>
+                </li>
+                <li><a href="{{ route('admin.certifications.index') }}">Certificates</a></li>
             </ul>
         </li>
 
@@ -147,12 +147,13 @@
     'admin.contact-enquiries.*',
     'admin.bulk-enquiries.*',
     'admin.coupon-enquiries.*',
-    'admin.home.subscribers.*'
+    'admin.partner-applications.*'
 ) ? 'active' : '' }}">
             <a href="#"><i class="fa-solid fa-envelope"></i> Enquiries</a>
             <ul>
                 <li><a href="{{ route('admin.contact-enquiries.index') }}">Contact Us Enquiries</a></li>
                 <li><a href="{{ route('admin.bulk-enquiries.index') }}">Bulk Enquiries</a></li>
+                <li><a href="{{ route('admin.partner-applications.index') }}">Partnership Applications</a></li>
                 <li><a href="{{ route('admin.coupon-enquiries.index') }}">Coupon Enquiries</a></li>
             </ul>
         </li>

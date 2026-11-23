@@ -44,12 +44,15 @@
                             <div class="col-md-9"><a href="mailto:{{ $enquiry->email }}">{{ $enquiry->email }}</a></div>
                         </div>
 
-                        <div class="row mb-4">
-                            <div class="col-md-3"><strong>Phone</strong></div>
-                            <div class="col-md-9"><a
-                                    href="tel:{{ preg_replace('/[^\d+]/', '', $enquiry->phone) }}">{{ $enquiry->phone }}</a>
+                        @if($enquiry->phone)
+                            <div class="row mb-4">
+                                <div class="col-md-3"><strong>Phone</strong></div>
+                                <div class="col-md-9">
+                                    <a
+                                        href="tel:{{ preg_replace('/[^\d+]/', '', (string) $enquiry->phone) }}">{{ $enquiry->phone }}</a>
+                                </div>
                             </div>
-                        </div>
+                        @endif
 
                         <div class="row mb-4">
                             <div class="col-md-3"><strong>Enquiry Type</strong></div>
@@ -81,7 +84,7 @@
                         </div>
 
                         @php
-                            $wa = preg_replace('/\D/', '', $enquiry->phone);
+                            $wa = preg_replace('/\D/', '', (string) $enquiry->phone);
                             if (strlen($wa) === 10) {
                                 $wa = '91' . $wa;
                             }

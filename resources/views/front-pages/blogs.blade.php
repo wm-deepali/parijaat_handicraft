@@ -9,30 +9,9 @@
     @php $items = $posts->getCollection(); @endphp
 
     <main>
-        
+
         {{-- ================= BANNER ================= --}}
-        <section class="comman-banner">
-            <figure class="banner-media">
-                <img src="{{ asset('assets/images/home/blog.png') }}" alt="" loading="eager" />
-            </figure>
-
-            <div class="banner-top">
-                <div class="container">
-                    <ul class="banner-crumb">
-                        <li><a href="{{ route('home') }}">Home</a></li>
-                        <li><i class="fa-solid fa-chevron-right"></i></li>
-                        <li class="current">Blogs</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="container">
-                <div class="banner-content">
-                    <h1>The Parijaat Journal</h1>
-                    <p>Stories, Styling &amp; Craft Inspiration.</p>
-                </div>
-            </div>
-        </section>
+        @include('partials.page-banner', ['key' => 'blogs', 'default' => 'Blogs', 'crumb' => 'Blogs'])
 
         {{-- ================= SEC A : FEATURED + TRENDING ================= --}}
         @if($featured)
@@ -129,8 +108,7 @@
                                     aria-label="Previous page"><i class="fa-solid fa-chevron-left"></i></a></li>
 
                             @foreach (range(max(1, $posts->currentPage() - 2), min($posts->lastPage(), $posts->currentPage() + 2)) as $pg)
-                                <li><a href="{{ $posts->url($pg) }}"
-                                        @class(['active' => $pg === $posts->currentPage()])>{{ $pg }}</a></li>
+                                <li><a href="{{ $posts->url($pg) }}" @class(['active' => $pg === $posts->currentPage()])>{{ $pg }}</a></li>
                             @endforeach
 
                             <li><a href="{{ $posts->nextPageUrl() ?: 'javascript:void(0);' }}" class="pg-arrow"

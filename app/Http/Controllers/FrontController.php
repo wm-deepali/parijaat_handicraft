@@ -11,6 +11,7 @@ use App\Models\Setting;
 use App\Models\Category;
 use App\Models\HomeCard;
 use App\Models\Attribute;
+use App\Models\AboutItem;
 use App\Models\HomeStory;
 use App\Models\HomeBanner;
 use App\Models\Collection;
@@ -20,19 +21,41 @@ use App\Models\DynamicPage;
 use App\Models\BulkEnquiry;
 use App\Models\FaqCategory;
 use Illuminate\Support\Str;
+use App\Models\AboutSection;
 use App\Traits\LogsApiCalls;
 use Illuminate\Http\Request;
 use App\Models\AffiliateLink;
+use App\Models\Certification;
 use App\Models\ProductReview;
+use App\Support\SchemaBuilder;
 use App\Models\AttributeValue;
+use App\Models\ContactEnquiry;
 use App\Models\ShippingSetting;
-use Illuminate\Validation\Rule;
 use App\Models\GiftingOccasion;
+use Illuminate\Validation\Rule;
 use App\Models\CategoryAttribute;
+use App\Models\PartnerApplication;
 use App\Models\NewsletterSubscriber;
+
+
 class FrontController extends Controller
 {
     use LogsApiCalls;
+
+    public const CONTACT_SUBJECTS = [
+        'Product Information',
+        'Order Status',
+        'Shipping & Delivery',
+        'Returns & Support',
+        'Feedback',
+        'Other',
+    ];
+
+    /** Brand name used in schema / SEO */
+    private function siteName(): string
+    {
+        return (Setting::current() ?? new Setting)->brand ?: config('app.name');
+    }
 
     public function home()
     {
@@ -256,7 +279,6 @@ class FrontController extends Controller
             ->get();
 
         // price slider bounds (rounded up to the next 1000)
-        $maxPrice = (float) Product::visible()->max('price');
         [$priceCeil, $priceMin, $priceMax, $priceStep] = $this->priceBounds($request);
 
         $sort = array_key_exists((string) $request->input('sort'), Product::SORT_OPTIONS)
@@ -288,9 +310,6 @@ class FrontController extends Controller
     }
 
     /**
-     * /category/{slug}?sub=child-slug&sort=low&page=2
-     */
-    /**
      * /category/{slug}?sub=child-slug&sort=low&page=2 + all listing filters
      */
     public function category(Request $request, string $slug)
@@ -301,7 +320,6 @@ class FrontController extends Controller
         $activeSub = $tabs->firstWhere('slug', $request->input('sub'));
 
         // price slider bounds for this category only
-        $maxPrice = (float) Product::visible()->where('category_id', $category->id)->max('price');
         [$priceCeil, $priceMin, $priceMax, $priceStep] = $this->priceBounds($request, $category->id);
 
         $sort = array_key_exists((string) $request->input('sort'), Product::SORT_OPTIONS)
@@ -323,12 +341,39 @@ class FrontController extends Controller
         $recent = $this->recentlyViewed();
         $related = $this->youMayAlsoLove($category->id);
 
+        // ---------- SEO: a selected sub category uses its own meta + canonical ----------
+        $seoSource = $activeSub ?? $category;
+
+        $canonical = $activeSub
+            ? route('category.show', [$category->slug, 'sub' => $activeSub->slug])
+            : route('category.show', $category->slug);
+
+        $metaDesc = $seoSource->meta_description
+            ?: 'Explore handcrafted ' . $seoSource->name . ' online. Authentic Indian craftsmanship with worldwide shipping.';
+
+        $crumbs = [
+            ['Home', route('home')],
+            [$category->name, route('category.show', $category->slug)],
+        ];
+        if ($activeSub) {
+            $crumbs[] = [$activeSub->name, $canonical];
+        }
+
         $seoOverride = Seo::for([
-            'meta_title' => $category->meta_title ?: $category->name . ' | {site}',
-            'meta_description' => $category->meta_description
-                ?: 'Explore handcrafted ' . $category->name . ' online. Authentic Indian craftsmanship with worldwide shipping.',
-            'og_image' => $category->image ? asset('storage/' . $category->image) : null,
+            'meta_title' => $seoSource->meta_title ?: $seoSource->name . ' | {site}',
+            'meta_description' => $metaDesc,
+            'canonical_url' => $canonical,
+            'og_title' => $seoSource->og_title,
+            'og_description' => $seoSource->og_description,
+            'og_image' => $seoSource->og_image ?: $seoSource->image ?: $category->image,
+            'schema_markup' => SchemaBuilder::encode(SchemaBuilder::graph(
+                SchemaBuilder::category($category, $activeSub, $products, $canonical, $metaDesc),
+                SchemaBuilder::breadcrumbs($crumbs)
+            )),
         ]);
+
+        // use {{ $h1 }} for the <h1> in front-pages/category.blade.php
+        $h1 = $seoSource->h1 ?: $seoSource->name;
 
         return view('front-pages.category', compact(
             'category',
@@ -343,7 +388,8 @@ class FrontController extends Controller
             'recent',
             'related',
             'priceStep',
-            'seoOverride'
+            'seoOverride',
+            'h1'
         ));
     }
 
@@ -793,39 +839,40 @@ class FrontController extends Controller
 
         $region = app(Region::class);
         $regionJs = $region->js();
+        $site = $this->siteName();
 
         $img = $product->images->first()?->image;   // check the column name on your product images table
 
-        $schema = array_filter([
-            '@context' => 'https://schema.org',
-            '@type' => 'Product',
-            'name' => $product->name,
-            'image' => $img ? [asset('storage/' . $img)] : null,
-            'category' => $product->category?->name,
-            'aggregateRating' => ($product->reviews_count ?? 0) > 0 ? [
-                '@type' => 'AggregateRating',
-                'ratingValue' => round((float) $product->avg_rating, 1),
-                'reviewCount' => (int) $product->reviews_count,
-            ] : null,
-            'offers' => ($code = $region->current()?->currency_code) ? [
-                '@type' => 'Offer',
-                'url' => url()->current(),
-                'priceCurrency' => $code,
-                'price' => number_format((float) $region->convert((float) $product->price), 2, '.', ''),
-                'availability' => $product->stock > 0
-                    ? 'https://schema.org/InStock'
-                    : 'https://schema.org/OutOfStock',
-            ] : null,
-        ]);
+        // ---------- SEO: Product + BreadcrumbList schema ----------
+        $crumbs = [['Home', route('home')]];
+
+        if ($product->category) {
+            $crumbs[] = [$product->category->name, route('category.show', $product->category->slug)];
+        }
+        if ($product->category && $product->subcategory) {
+            $crumbs[] = [
+                $product->subcategory->name,
+                route('category.show', [$product->category->slug, 'sub' => $product->subcategory->slug]),
+            ];
+        }
+        $crumbs[] = [$product->name, url()->current()];
 
         $seoOverride = Seo::for([
             'meta_title' => $product->meta_title ?: $product->name . ' | {site}',
             'meta_description' => $product->meta_description
                 ?: Str::limit(strip_tags((string) ($product->short_description ?? '')), 155),
-            'og_image' => $img ? asset('storage/' . $img) : null,
+            'og_title' => $product->og_title,
+            'og_description' => $product->og_description,
+            'og_image' => $product->og_image ?: ($img ? asset('storage/' . $img) : null),
             'og_type' => 'product',
-            'schema_markup' => json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'schema_markup' => SchemaBuilder::encode(SchemaBuilder::graph(
+                SchemaBuilder::product($product, $region, $reviews, $site),
+                SchemaBuilder::breadcrumbs($crumbs)
+            )),
         ]);
+
+        // use {{ $h1 }} for the <h1> in front-pages/product-detail.blade.php
+        $h1 = $product->h1 ?: $product->name;
 
         // real coupons -> [icon, title, desc, code]
         $coupons = Coupon::available()
@@ -875,7 +922,8 @@ class FrontController extends Controller
             'reviewState',
             'regionJs',
             'seoOverride',
-            'viewItemScript'
+            'viewItemScript',
+            'h1'
         ));
     }
 
@@ -967,9 +1015,20 @@ class FrontController extends Controller
             'meta_description' => $blog->meta_description ?: Str::limit(strip_tags((string) $blog->excerpt), 155),
             'og_image' => $blog->image_url,
             'og_type' => 'article',
+            'schema_markup' => SchemaBuilder::encode(SchemaBuilder::graph(
+                SchemaBuilder::blog($blog, $this->siteName(), Setting::current()),
+                SchemaBuilder::breadcrumbs([
+                    ['Home', route('home')],
+                    ['Blogs', route('blogs')],
+                    [$blog->title, url()->current()],
+                ])
+            )),
         ]);
 
-        return view('front-pages.blog-detail', compact('blog', 'content', 'toc', 'related', 'popular', 'seoOverride'));
+        // use {{ $h1 }} for the <h1> in front-pages/blog-detail.blade.php
+        $h1 = $blog->h1 ?: $blog->title;
+
+        return view('front-pages.blog-detail', compact('blog', 'content', 'toc', 'related', 'popular', 'seoOverride', 'h1'));
     }
 
     /** Same array shape the blog-card partial already uses (+ url, date_label) */
@@ -1030,7 +1089,10 @@ class FrontController extends Controller
 
         $contact = Setting::contact();
 
-        return view('front-pages.faq', compact('categories', 'contact'));
+        // FAQPage schema, printed by partials.seo (the route-level SEO row stays untouched)
+        $jsonLd = SchemaBuilder::faq($categories);
+
+        return view('front-pages.faq', compact('categories', 'contact', 'jsonLd'));
     }
 
     /**
@@ -1131,6 +1193,128 @@ class FrontController extends Controller
         return response()->json([
             'message' => 'Thank you! We will reply with pricing and availability within 1–2 business days.',
         ]);
+    }
+
+    /** /contact */
+    public function contact()
+    {
+        $setting = Setting::current() ?? new Setting;
+        $contact = Setting::contact();
+
+        $categories = Category::active()
+            ->parents()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->pluck('name');
+
+        $frequencies = BulkEnquiry::FREQUENCIES;
+
+        return view('front-pages.contact', compact('setting', 'contact', 'categories', 'frequencies'));
+    }
+
+    /** POST /contact-enquiry (JSON) */
+    public function contactEnquiryStore(Request $request)
+    {
+        $okMessage = 'Thank you! We have received your message and will reply shortly.';
+
+        // honeypot: bots fill this, humans never see it
+        if ($request->filled('website')) {
+            return response()->json(['message' => $okMessage]);
+        }
+
+        $data = $request->validate([
+            'full_name' => 'required|string|max:120',
+            'email' => 'required|email:rfc|max:150',
+            'phone' => 'nullable|string|max:30',
+            'phone_full' => 'nullable|string|max:30',
+            'subject' => ['required', Rule::in(self::CONTACT_SUBJECTS)],
+            'message' => 'required|string|max:3000',
+        ], [
+            'full_name.required' => 'Please enter your full name.',
+            'email.required' => 'Please enter your email address.',
+            'email.email' => 'Please enter a valid email address.',
+            'subject.required' => 'Please select a subject.',
+            'subject.in' => 'Please select a valid subject.',
+            'message.required' => 'Please enter your message.',
+        ]);
+
+        ContactEnquiry::create([
+            'name' => $data['full_name'],
+            'email' => strtolower(trim($data['email'])),
+            'phone' => ($data['phone_full'] ?? null) ?: ($data['phone'] ?? null),
+            'type' => $data['subject'],
+            'message' => $data['message'],
+            'ip_address' => $request->ip(),
+            'is_read' => false,
+        ]);
+
+        return response()->json(['message' => $okMessage]);
+    }
+
+    /** /about */
+    public function about()
+    {
+        $sections = AboutSection::where('status', 1)->get()->keyBy('key');
+
+        $items = AboutItem::active()->orderBy('sort_order')->orderBy('id')->get()->groupBy('section');
+
+        // certificates are shared with the Certifications page
+        $certificates = Certification::active()->ordered()->limit(8)->get();
+
+        $marketSection = HomeSection::where('key', 'marketplace')->where('status', 1)->first();
+        $marketCards = HomeCard::active()->section('marketplace')->ordered()->get();
+
+        return view('front-pages.about', compact('sections', 'items', 'certificates', 'marketSection', 'marketCards'));
+    }
+
+    /** /certifications */
+    public function certifications()
+    {
+        $sections = AboutSection::where('status', 1)->get()->keyBy('key');
+
+        $items = AboutItem::active()->orderBy('sort_order')->orderBy('id')->get()->groupBy('section');
+
+        $certificates = Certification::active()->ordered()->get();
+
+        return view('front-pages.certifications', compact('sections', 'items', 'certificates'));
+    }
+
+    /** POST /partner-application (JSON) */
+    public function partnerApplicationStore(Request $request)
+    {
+        $okMessage = 'Thank you! Your application has been received. Our team will review it and contact you soon.';
+
+        // honeypot: bots fill this, humans never see it
+        if ($request->filled('website')) {
+            return response()->json(['message' => $okMessage]);
+        }
+
+        $data = $request->validate([
+            'full_name' => 'required|string|max:120',
+            'email' => 'required|email:rfc|max:150',
+            'phone' => 'nullable|string|max:30',
+            'phone_full' => 'nullable|string|max:30',
+            'profile' => 'required|string|max:255',
+            'reason' => 'required|string|max:3000',
+        ], [
+            'full_name.required' => 'Please enter your full name.',
+            'email.required' => 'Please enter your email address.',
+            'email.email' => 'Please enter a valid email address.',
+            'profile.required' => 'Please enter your website or social media profile.',
+            'reason.required' => 'Please tell us why you would like to partner with us.',
+        ]);
+
+        PartnerApplication::create([
+            'name' => $data['full_name'],
+            'email' => strtolower(trim($data['email'])),
+            'phone' => ($data['phone_full'] ?? null) ?: ($data['phone'] ?? null),
+            'profile' => $data['profile'],
+            'reason' => $data['reason'],
+            'ip_address' => $request->ip(),
+            'is_read' => false,
+        ]);
+
+        return response()->json(['message' => $okMessage]);
     }
 
 }

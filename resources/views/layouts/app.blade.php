@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @include('layouts.seo')
+    @include('partials.seo')
     @if ($general->favicon_url)
         <link rel="icon" href="{{ $general->favicon_url }}" />
     @endif
@@ -46,6 +46,7 @@
         $wishOn = (bool) ($general->wishlist ?? true);
         $soc = $general->socials;
         $wishCount = $wishOn ? count(\App\Models\Wishlist::currentProductIds()) : 0;
+        $offer = \App\Support\OfferPopup::build();
     @endphp
 
     @if (!empty($seo?->body_scripts))
@@ -288,10 +289,10 @@
             <div class="container-fluid">
                 <nav class="colB" aria-label="Main navigation">
                     <ul class="menu-list">
-                        <li class="active"><a href="{{ route('home') }}">Home</a></li>
+                        <li @class(['active' => request()->routeIs('home')])><a href="{{ route('home') }}">Home</a></li>
 
                         @if (!empty($navMenu['shop']))
-                            <li class="hasMega">
+                            <li @class(['hasMega', 'active' => request()->routeIs('products', 'category.show', 'product.show')])>
                                 <a href="{{ route('products') }}">Shop All <i
                                         class="fa-solid fa-chevron-down fi chev"></i></a>
                                 <div class="mega-menu">
@@ -402,9 +403,12 @@
                         @endif
 
                         <li><a href="{{ route('about') }}#craft">Our Craft</a></li>
-                        <li><a href="{{ route('about') }}">About Us</a></li>
-                        <li><a href="{{ route('certifications') }}">Certifications</a></li>
-                        <li><a href="{{ route('contact') }}">Contact Us</a></li>
+                        <li @class(['active' => request()->routeIs('about')])><a href="{{ route('about') }}">About Us</a>
+                        </li>
+                        <li @class(['active' => request()->routeIs('certifications')])><a
+                                href="{{ route('certifications') }}">Certifications</a></li>
+                        <li @class(['active' => request()->routeIs('contact')])><a href="{{ route('contact') }}">Contact
+                                Us</a></li>
                     </ul>
                 </nav>
             </div>
@@ -534,7 +538,9 @@
                                 @endif
                             @endforeach
                             <li><a href="{{ route('dashboard') }}#tab-2">Track Order</a></li>
-                            <li><a href="{{ route('dashboard') }}#tab-4">Wishlist</a></li>
+                            @if ($wishOn)
+                                <li><a href="{{ route('dashboard') }}#tab-4">Wishlist</a></li>
+                            @endif
                         </ul>
                     </div>
 
@@ -585,8 +591,9 @@
         </div>
 
         <nav class="float-menu" aria-label="Quick navigation">
-            <a href="{{ route('home') }}" class="float-link active"><i
-                    class="fa-solid fa-house"></i><span>Home</span></a>
+            <a href="{{ route('home') }}" @class(['float-link', 'active' => request()->routeIs('home')])>
+                <i class="fa-solid fa-house"></i><span>Home</span>
+            </a>
             <button type="button" class="float-link" data-model=".ham-pop" aria-label="Menu">
                 <i class="fa-solid fa-bars"></i><span>Menu</span>
             </button>
@@ -596,11 +603,14 @@
                     <i class="fa-regular fa-heart"></i><span>Wishlist</span><b class="f-count"
                         data-wish-count>{{ $wishCount }}</b></a>
             @endif
-            <a href="{{ route('cart') }}" class="float-link"><i class="fa-solid fa-bag-shopping"></i><span>Cart</span><b
-                    class="f-count">{{ $miniCart?->items->sum('quantity') ?? 0 }}</b></a>
+            <a href="{{ route('cart') }}" @class(['float-link', 'active' => request()->routeIs('cart')])>
+                <i class="fa-solid fa-bag-shopping"></i><span>Cart</span><b
+                    class="f-count">{{ $miniCart?->items->sum('quantity') ?? 0 }}</b>
+            </a>
             <a href="{{ $authCustomer ? route('dashboard') . '#tab-1' : 'javascript:void(0)' }}" @unless ($authCustomer)
-            data-model=".login-pop" @endunless class="float-link">
-                <i class="fa-regular fa-user"></i><span>Account</span></a>
+            data-model=".login-pop" @endunless @class(['float-link', 'active' => request()->routeIs('dashboard')])>
+                <i class="fa-regular fa-user"></i><span>Account</span>
+            </a>
         </nav>
     </footer>
 
@@ -740,7 +750,14 @@
                     Tell us a little about yourself and our team will get back to you.
                 </p>
             </div>
-            <form class="form bp-form" id="becomeForm" action="#" method="post" novalidate>
+            <form class="form bp-form" id="becomeForm" action="{{ route('partner-application.store') }}" method="post"
+                novalidate>
+                @csrf
+
+                {{-- honeypot: hidden from people, bots fill it --}}
+                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+                    style="position:absolute;left:-9999px;opacity:0;height:0;width:0" />
+
                 <div class="bp-group">
                     <div class="bp-row">
                         <div class="form-group">
@@ -819,7 +836,7 @@
                 {{-- MAIN --}}
                 <div class="ham-view is-active" data-ham-view="main" data-ham-title="Menu">
                     <ul class="ham-list">
-                        <li class="active"><a href="{{ route('home') }}">Home</a></li>
+                        <li @class(['active' => request()->routeIs('home')])><a href="{{ route('home') }}">Home</a></li>
 
                         @if (!empty($hamShop))
                             <li>
@@ -842,11 +859,14 @@
                         @endif
 
                         <li><a href="{{ route('about') }}#craft">Our Craft</a></li>
-                        <li><a href="{{ route('about') }}">About Us</a></li>
-                        <li><a href="{{ route('certifications') }}">Certifications</a></li>
+                        <li @class(['active' => request()->routeIs('about')])><a href="{{ route('about') }}">About Us</a>
+                        </li>
+                        <li @class(['active' => request()->routeIs('certifications')])><a
+                                href="{{ route('certifications') }}">Certifications</a></li>
                         <li><a href="{{ route('dashboard') }}#tab-2">Track Order</a></li>
                         <li><a href="{{ route('contact') }}">Help &amp; Support</a></li>
-                        <li><a href="{{ route('contact') }}">Contact Us</a></li>
+                        <li @class(['active' => request()->routeIs('contact')])><a href="{{ route('contact') }}">Contact
+                                Us</a></li>
                     </ul>
                 </div>
 
@@ -1142,11 +1162,19 @@
                         <button type="submit" class="btn btn-primary pop-submit">
                             Register Account
                         </button>
-                        <p class="pop-note">
-                            By continuing, you agree to our
-                            <a href="{{ route('page.show', 'terms-conditions') }}">Terms &amp; Conditions</a> and
-                            <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>.
-                        </p>
+                        @if (isset($policyPages['terms-conditions']) || isset($policyPages['privacy-policy']))
+                            <p class="pop-note">
+                                By continuing, you agree to our
+                                @isset($policyPages['terms-conditions'])
+                                    <a href="{{ route('page.show', 'terms-conditions') }}">Terms &amp; Conditions</a>
+                                @endisset
+                                @if (isset($policyPages['terms-conditions']) && isset($policyPages['privacy-policy'])) and
+                                @endif
+                                @isset($policyPages['privacy-policy'])
+                                    <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>
+                                @endisset.
+                            </p>
+                        @endif
                     </form>
                     <div class="pop-divider"><span>or</span></div>
                     <button type="button" class="pop-google">
@@ -1167,66 +1195,64 @@
         </div>
     </div>
 
-    <div class="model offer-pop">
-        <div class="model-body">
-            <button class="close close-btn" type="button" aria-label="Close offer">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
+    @if ($offer)
+        <div class="model offer-pop">
+            <div class="model-body">
+                <button class="close close-btn" type="button" aria-label="Close offer">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
 
-            <div class="op-grid">
-                <div class="op-visual">
-                    <img src="{{ asset('assets/images/home/cat1.png')}}" alt="Welcome to Parijaat Handicraft"
-                        loading="lazy" />
-                    <span class="op-badge"><b>10%</b> Off First Order</span>
-                </div>
-
-                <div class="op-content">
-                    <span class="op-eyebrow">Exclusive Offer</span>
-                    <h4 class="op-title">Welcome to Parijaat</h4>
-                    <p class="op-desc">
-                        Enjoy a special welcome benefit on your first order of handcrafted
-                        brass decor, pooja essentials and copper drinkware.
-                    </p>
-
-                    <div class="op-price">
-                        <span class="op-save">Extra 10% Off</span>
-                        <span class="op-min">on your first order</span>
-                    </div>
-
-                    <div class="op-coupon">
-                        <span class="op-label">Use Coupon Code</span>
-                        <div class="op-code-box">
-                            <span class="op-code">PARIJAAT10</span>
-                            <button type="button" class="op-copy coupon-copy" data-code="PARIJAAT10">
-                                <span>Copy Code</span>
-                            </button>
+                <div class="op-grid">
+                    @if ($offer['image'])
+                        <div class="op-visual">
+                            <img src="{{ $offer['image'] }}" alt="{{ $general->brand }}" loading="lazy" />
+                            <span class="op-badge"><b>{{ $offer['amount'] }}</b> Off</span>
                         </div>
+                    @endif
+
+                    <div class="op-content">
+                        <span class="op-eyebrow">Exclusive Offer</span>
+                        <h4 class="op-title">Special Offer from {{ $general->brand }}</h4>
+
+                        @if ($offer['desc'])
+                            <p class="op-desc">{{ $offer['desc'] }}</p>
+                        @endif
+
+                        <div class="op-price">
+                            <span class="op-save">Save {{ $offer['amount'] }}</span>
+                        </div>
+
+                        <div class="op-coupon">
+                            <span class="op-label">Use Coupon Code</span>
+                            <div class="op-code-box">
+                                <span class="op-code">{{ $offer['code'] }}</span>
+                                <button type="button" class="op-copy coupon-copy" data-code="{{ $offer['code'] }}">
+                                    <span>Copy Code</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        @if ($offer['free_ship'])
+                            <ul class="op-points">
+                                <li><i class="fa-solid fa-check"></i> Free shipping above {{ $offer['free_ship'] }}</li>
+                            </ul>
+                        @endif
+
+                        <div class="op-btns">
+                            <a href="{{ route('products') }}" class="btn btn-primary">
+                                Shop Now <i class="fa-solid fa-arrow-right-long"></i>
+                            </a>
+                            <a href="{{ route('products') }}" class="btn btn-outline-primary">
+                                View All Offers
+                            </a>
+                        </div>
+
+                        <p class="op-note">*Terms &amp; conditions apply.</p>
                     </div>
-
-                    <ul class="op-points">
-                        <li>
-                            <i class="fa-solid fa-check"></i> Valid on all collections
-                        </li>
-                        <li>
-                            <i class="fa-solid fa-check"></i> Free shipping above Rs. 2,999
-                        </li>
-                        <li><i class="fa-solid fa-check"></i> Shipping worldwide</li>
-                    </ul>
-
-                    <div class="op-btns">
-                        <a href="{{ route('products') }}" class="btn btn-primary">
-                            Shop Now <i class="fa-solid fa-arrow-right-long"></i>
-                        </a>
-                        <a href="{{ route('products') }}" class="btn btn-outline-primary">
-                            View All Offers
-                        </a>
-                    </div>
-
-                    <p class="op-note">*Terms &amp; conditions apply.</p>
                 </div>
             </div>
         </div>
-    </div>
+    @endif
 
     <div class="model video-pop">
         <div class="model-body">
@@ -1739,9 +1765,102 @@
                         ga4: { name: 'login', params: { method: @json(is_string($flashLogin) ? $flashLogin : 'email_password') } }
                     });
                 @endif
-            });
+                                                            });
         </script>
     @endif
+
+    <script>
+        (function () {
+            var form = document.getElementById('becomeForm');
+            if (!form) return;
+
+            var pop = document.querySelector('.become-pop');
+            var done = pop.querySelector('.bp-done');
+            var btn = form.querySelector('.bp-submit');
+
+            function notify(type, title, text) {
+                var ui = window.cartUI || {};
+                if (ui.notify) ui.notify(type, title, text);
+            }
+
+            function csrf() {
+                var m = document.querySelector('meta[name="csrf-token"]');
+                return m ? m.content : '';
+            }
+
+            // every time the popup is closed, bring the form back for the next visitor
+            var closeBtn = pop.querySelector('.close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function () {
+                    setTimeout(function () {
+                        form.style.display = '';
+                        if (done) done.style.display = '';
+                    }, 400);
+                });
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation(); // overrides any old handler bound in main.js
+
+                if (btn.disabled) return;
+
+                // fallback if the phone plugin did not fill the hidden field
+                var phone = form.querySelector('[name="phone"]');
+                var full = form.querySelector('[name="phone_full"]');
+                if (phone && full && !full.value) full.value = phone.value.trim();
+
+                var label = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = 'Sending...';
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'X-CSRF-TOKEN': csrf(), 'Accept': 'application/json' }
+                })
+                    .then(function (r) {
+                        return r.json().catch(function () { return {}; }).then(function (j) {
+                            return { ok: r.ok, status: r.status, body: j };
+                        });
+                    })
+                    .then(function (res) {
+                        if (res.ok) {
+                            form.reset();
+                            form.style.display = 'none';
+                            if (done) done.style.display = 'block';
+                            return;
+                        }
+
+                        if (res.status === 422 && res.body.errors) {
+                            var key = Object.keys(res.body.errors)[0];
+                            notify('error', 'Partnership Application', res.body.errors[key][0]);
+                            var f = form.querySelector('[name="' + key + '"]');
+                            if (f && f.focus) f.focus();
+                            return;
+                        }
+
+                        if (res.status === 419) {
+                            notify('error', 'Partnership Application', 'Session expired. Please refresh the page and try again.');
+                            return;
+                        }
+                        if (res.status === 429) {
+                            notify('error', 'Partnership Application', 'Too many attempts. Please wait a minute and try again.');
+                            return;
+                        }
+
+                        notify('error', 'Partnership Application', res.body.message || 'Something went wrong. Please try again.');
+                    })
+                    .catch(function () {
+                        notify('error', 'Partnership Application', 'Network error. Please try again.');
+                    })
+                    .finally(function () {
+                        btn.disabled = false;
+                        btn.textContent = label;
+                    });
+            }, true);
+        })();
+    </script>
 
     @stack('scripts')
     @include('layouts.tracking-body-bottom')
