@@ -242,6 +242,13 @@
 <script>
 var REFUND_METHODS = ['neft_rtgs_imps', 'upi', 'payment_gateway'];
 
+// route() so the app works from a sub-folder (e.g. /parijaat-handicraft/admin/...)
+var RETURN_URLS = {
+    approve: "{{ route('admin.order-returns.approve', ':id') }}",
+    reject:  "{{ route('admin.order-returns.reject', ':id') }}",
+    refund:  "{{ route('admin.order-returns.refund', ':id') }}"
+};
+
 function _infoRow(label, value) {
     return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e3e5e8;font-size:13px">
         <span style="color:#8c9196">${label}</span>
@@ -252,14 +259,14 @@ function _infoRow(label, value) {
 function openApproveModal(id, customer, product) {
     document.getElementById('approve-info-box').innerHTML =
         _infoRow('Customer', customer) + _infoRow('Product', product);
-    document.getElementById('approveForm').action = `/admin/order-returns/${id}/approve`;
+    document.getElementById('approveForm').action = RETURN_URLS.approve.replace(':id', id);
     $('#approveModal').modal('show');
 }
 
 function openRejectModal(id, customer, product) {
     document.getElementById('reject-info-box').innerHTML =
         _infoRow('Customer', customer) + _infoRow('Product', product);
-    document.getElementById('rejectForm').action = `/admin/order-returns/${id}/reject`;
+    document.getElementById('rejectForm').action = RETURN_URLS.reject.replace(':id', id);
     $('#rejectModal').modal('show');
 }
 
@@ -310,7 +317,7 @@ function openRefundModal(id, customer, product, amount, requested) {
     }
 
     document.getElementById('refund-info-box').innerHTML = html;
-    document.getElementById('refundForm').action = `/admin/order-returns/${id}/refund`;
+    document.getElementById('refundForm').action = RETURN_URLS.refund.replace(':id', id);
 
     // Clear out any values left over from a previously opened return.
     document.getElementById('refundForm').reset();

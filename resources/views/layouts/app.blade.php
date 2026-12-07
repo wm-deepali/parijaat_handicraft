@@ -140,13 +140,10 @@
             <div class="container-fluid">
                 <div class="main-wrapper">
                     <div class="colA">
-                        <a href="{{ route('home') }}" class="logo">
-                            @if ($general->header_logo_url)
-                                <img src="{{ $general->header_logo_url }}" alt="{{ $general->brand }}"
-                                    title="{{ $general->brand }}" width="180" height="54" />
-                            @else
-                                {{ $general->brand }}
-                            @endif
+                          <a href="{{ route('home') }}" class="logo">
+                            <img src="{{ $general->header_logo_url ?: asset('assets/images/logo.png') }}"
+                                alt="{{ $general->brand }}"
+                                title="{{ $general->brand }}" width="180" height="54" />
                         </a>
                     </div>
 
@@ -812,12 +809,11 @@
                 </button>
 
                 <a href="{{ route('home') }}" class="ham-logo">
-                    @if ($general->header_logo_url)
-                        <img src="{{ $general->header_logo_url }}" alt="{{ $general->brand }}"
-                            title="{{ $general->brand }}" />
-                    @else
-                        {{ $general->brand }}
-                    @endif
+                     <a href="{{ route('home') }}" class="logo">
+                            <img src="{{ $general->header_logo_url ?: asset('assets/images/logo.png') }}"
+                                alt="{{ $general->brand }}"
+                                title="{{ $general->brand }}" width="180" height="54" />
+                        </a>
                 </a>
 
                 <button class="close close-btn" type="button" aria-label="Close menu">

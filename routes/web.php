@@ -68,10 +68,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\FrontController;
 use App\Http\Controllers\RegionController;
-use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\PincodeController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\UserOrderController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\ProductReviewController;
@@ -159,6 +160,10 @@ Route::middleware('maintenance.mode')->group(function () {
         // Route::post('/payment/razorpay/success', [CheckoutController::class, 'razorpaySuccess'])->name('checkout.razorpay.success');
         Route::post('/payment/cashfree/verify', [CheckoutController::class, 'cashfreeVerify'])->name('checkout.cashfree.verify');
         Route::get('/payment/cashfree/return', [CheckoutController::class, 'cashfreeReturn'])->name('checkout.cashfree.return');
+
+        Route::get('/my-orders/{order}', fn() => redirect(route('dashboard') . '#tab-3'))->name('user.order-detail');
+        Route::post('/orders/{order}/cancel', [UserOrderController::class, 'cancel'])->middleware('throttle:10,1')->name('user.orders.cancel');
+        Route::post('/orders/{order}/return', [UserOrderController::class, 'submitReturn'])->middleware('throttle:10,1')->name('user.orders.return');
 
     });
 

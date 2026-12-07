@@ -11,25 +11,25 @@ class Order extends Model
     protected $guarded = [];
 
     protected $casts = [
-        'subtotal'                 => 'decimal:2',
-        'discount'                 => 'decimal:2',
-        'tax_amount'               => 'decimal:2',
-        'shipping_charge'          => 'decimal:2',
-        'grand_total'              => 'decimal:2',
-        'cgst_amount'              => 'decimal:2',
-        'sgst_amount'              => 'decimal:2',
-        'igst_amount'              => 'decimal:2',
+        'subtotal' => 'decimal:2',
+        'discount' => 'decimal:2',
+        'tax_amount' => 'decimal:2',
+        'shipping_charge' => 'decimal:2',
+        'grand_total' => 'decimal:2',
+        'cgst_amount' => 'decimal:2',
+        'sgst_amount' => 'decimal:2',
+        'igst_amount' => 'decimal:2',
 
         // Region::snapshot() columns
-        'exchange_rate'            => 'float',
+        'exchange_rate' => 'float',
         'price_adjustment_percent' => 'float',
-        'price_adjustment_amount'  => 'float',
-        'total_default'            => 'float',
-        'total_customer'           => 'float',
-        'inr_rate'                 => 'float',
-        'total_inr'                => 'float',
+        'price_adjustment_amount' => 'float',
+        'total_default' => 'float',
+        'total_customer' => 'float',
+        'inr_rate' => 'float',
+        'total_inr' => 'float',
 
-        'paid_at'                  => 'datetime',
+        'paid_at' => 'datetime',
     ];
 
     /*
@@ -93,6 +93,11 @@ class Order extends Model
         return $this->hasOne(OrderPayment::class)->latestOfMany();
     }
 
+    public function returns()
+    {
+        return $this->hasMany(OrderReturn::class);
+    }
+
     public function refundTransactions()
     {
         return $this->hasMany(RefundTransaction::class);
@@ -130,7 +135,7 @@ class Order extends Model
         }
 
         $symbol = $this->currency?->symbol ?: $this->currency_code;
-        $space  = ctype_alpha(str_replace(' ', '', $symbol)) ? ' ' : '';
+        $space = ctype_alpha(str_replace(' ', '', $symbol)) ? ' ' : '';
 
         return $symbol . $space . number_format((float) $this->total_customer, (int) ($this->currency?->decimals ?? 2));
     }

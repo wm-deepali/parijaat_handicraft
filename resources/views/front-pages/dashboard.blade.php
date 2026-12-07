@@ -317,6 +317,23 @@
                                                                     @foreach ($it['addons'] as $ad)
                                                                         <p>+ {{ $ad }}</p>
                                                                     @endforeach
+                                                                    @if ($it['return'])
+    <div class="od-return">
+        <span class="status {{ $it['return']['class'] }}">{{ $it['return']['label'] }}</span>
+        <span class="od-return-meta">
+            <b>{{ $it['return']['code'] }}</b>@if ($it['return']['refund']) · Refunded {{ $it['return']['refund'] }}@endif
+        </span>
+        @if ($it['return']['note'])
+            <p class="od-return-note">Reason: {{ $it['return']['note'] }}</p>
+        @endif
+    </div>
+@endif
+@if ($it['can_return'])
+    <button type="button" class="btn btn-outline-primary btn-sm od-return-btn js-return-open"
+        data-order="{{ $o['id'] }}" data-item="{{ $it['id'] }}" data-name="{{ $it['name'] }}">
+        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Return
+    </button>
+@endif
                                                                 </div>
                                                                 <strong>{{ $it['line'] }}</strong>
                                                             </div>
@@ -409,6 +426,18 @@
                                                         <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Download Invoice
                                                     </a>
                                                 @endif
+                                                @if ($o['can_cancel'])
+    <button type="button" class="btn btn-outline-primary btn-sm js-cancel-open"
+        data-order="{{ $o['id'] }}" data-number="{{ $o['number'] }}" data-refund="{{ $o['cancel_refund'] ? 1 : 0 }}">
+        <i class="fa-solid fa-ban" aria-hidden="true"></i> Cancel Order
+    </button>
+@endif
+@if (collect($o['items'])->contains('can_return', true))
+    <p class="od-return-window">
+        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+        <span>Return window open until <b>{{ $o['return_deadline'] }}</b></span>
+    </p>
+@endif
                                                 <a href="{{ route('contact') }}" class="btn btn-outline-primary btn-sm">
                                                     <i class="fa-solid fa-headset" aria-hidden="true"></i> Need Help?
                                                 </a>
@@ -763,6 +792,9 @@
             </div>
         </section>
     </main>
+
+    @include('partials.order-action-modals')
+
 @endsection
 
 @push('scripts')

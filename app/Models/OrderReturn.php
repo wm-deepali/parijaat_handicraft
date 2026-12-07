@@ -88,12 +88,21 @@ class OrderReturn extends Model
         $addonsTotal = $item->addons->sum('price');
         $itemCostWithAddons = $item->total + $addonsTotal;
 
-        if ((float) $order->subtotal <= 0) {
+        $itemsSum = (float) $order->items->sum('total');
+
+        if ($itemsSum <= 0 || (float) $order->tax_amount <= 0) {
             return round($itemCostWithAddons, 2);
         }
 
-        $itemShare = $item->total / $order->subtotal;
-        $proratedTax = $itemShare * $order->tax_amount;
+        // Item prices already include tax (items sum == subtotal + tax): don't add tax again.
+        $taxInclusive = abs($itemsSum - ((float) $order->subtotal + (float) $order->tax_amount)) < 0.05;
+
+        if ($taxInclusive) {
+            return round($itemCostWithAddons, 2);
+        }
+
+        // Item prices are ex-tax: add this item's share of the order tax.
+        $proratedTax = ($item->total / $itemsSum) * $order->tax_amount;
 
         return round($itemCostWithAddons + $proratedTax, 2);
     }

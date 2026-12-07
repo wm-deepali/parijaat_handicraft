@@ -1,0 +1,531 @@
+/* ==========================================================================
+   Order actions: Cancel order + Return item modals (dashboard > My Orders)
+   Uses the site's tokens (--primary, --black, --gray, --bg, --border ...)
+   ========================================================================== */
+
+@keyframes oaIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes oaFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.oa-modal[hidden] {
+  display: none;
+}
+
+.oa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal {
+    padding: 10px;
+  }
+}
+
+.oa-modal .oa-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4588);
+  cursor: pointer;
+  animation: oaFade 0.3s ease;
+}
+
+/* ---------- dialog ---------- */
+.oa-modal .oa-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 38px 36px 32px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--white);
+  border-top: 3px solid var(--primary);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+  animation: oaIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media only screen and (max-width: 675px) {
+  .oa-modal .oa-dialog {
+    padding: 30px 20px 24px;
+  }
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal .oa-dialog {
+    max-height: 94vh;
+    max-height: 94dvh;
+    border-radius: 12px;
+  }
+}
+
+.oa-modal .oa-dialog::-webkit-scrollbar {
+  width: 3px;
+  background: #f2f2f2;
+  height: 3px;
+}
+
+.oa-modal .oa-dialog::-webkit-scrollbar-track {
+  box-shadow: none;
+}
+
+.oa-modal .oa-dialog::-webkit-scrollbar-thumb {
+  background-color: #c9c9c9;
+  border-radius: 8px;
+}
+
+/* close button (same look as review-pop / size-pop) */
+.oa-modal .oa-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--gray);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--black);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal .oa-close {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+}
+
+.oa-modal .oa-close:hover,
+.oa-modal .oa-close:focus-visible {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+  transform: rotate(90deg);
+}
+
+/* ---------- heading ---------- */
+.oa-modal .oa-dialog h3 {
+  margin: 0 0 8px;
+  padding: 0 46px;
+  color: var(--black);
+  font-family: "Poppins";
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal .oa-dialog h3 {
+    font-size: 21px;
+  }
+}
+
+.oa-modal .oa-dialog h3 span {
+  color: var(--primary);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.oa-modal .oa-sub {
+  margin: 0 0 28px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+#returnItemName {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+/* ---------- form layout ---------- */
+.oa-modal .form {
+  --inputsize: 40px;
+  --labelfontbefore: 14.5px;
+  display: grid;
+  gap: 28px;
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal .form {
+    gap: 24px;
+  }
+}
+
+.oa-modal .form .form-group label {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oa-modal .form-grid {
+  --item: 2;
+  --gaplr: 22px;
+  --gaptb: 28px;
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal .form-grid {
+    --item: 1;
+    --gaptb: 24px;
+  }
+}
+
+/* selects: global `select {display:none}` is for the custom select, so restore it here */
+.oa-modal .form-group select {
+  display: block;
+  width: 100%;
+  height: calc(var(--inputsize) - var(--borderwidth));
+  padding: 0 22px 0 var(--paddingleftright);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 2px) 50%;
+  color: var(--black);
+  font-family: "Poppins";
+  font-size: var(--labelfontbefore);
+  cursor: pointer;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+.oa-modal .form-group select:focus {
+  outline: none;
+}
+
+.oa-modal .form-group select option {
+  color: #000;
+}
+
+.oa-modal .form-group select~label {
+  top: calc(var(--inputsize) / 2 - var(--labelfontbefore) / 2);
+  font-size: var(--labelfontbefore);
+  color: var(--labelbefore);
+  opacity: 1;
+}
+
+.oa-modal .form-group select:focus~label,
+.oa-modal .form-group select:has(option:checked:not([value=""]))~label {
+  top: calc(var(--labelfontafter) / -1);
+  font-size: var(--labelfontafter);
+  color: var(--black);
+  opacity: 1;
+}
+
+/* ---------- section label ---------- */
+.oa-modal .oa-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 -10px;
+  color: var(--black);
+  font-family: "Poppins";
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+.oa-modal .oa-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--gray);
+}
+
+/* ---------- refund method pills ---------- */
+.oa-modal .oa-method {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.oa-modal .oa-method .pill {
+  position: relative;
+  display: inline-flex;
+  margin: 0;
+  cursor: pointer;
+}
+
+.oa-modal .oa-method .pill input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.oa-modal .oa-method .pill span {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  background: var(--white);
+  color: var(--text);
+  font-family: "Poppins";
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  transition: all 0.3s ease;
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal .oa-method .pill span {
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+}
+
+.oa-modal .oa-method .pill:hover span {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.oa-modal .oa-method .pill input:checked+span {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--white);
+}
+
+.oa-modal .oa-method .pill input:focus-visible+span {
+  box-shadow: 0 0 0 3px rgba(233, 120, 34, 0.25);
+}
+
+/* ---------- method groups ---------- */
+.oa-modal .oa-group[hidden] {
+  display: none;
+}
+
+.oa-modal .oa-group {
+  min-width: 0;
+  animation: oaFade 0.3s ease;
+}
+
+/* ---------- QR upload ---------- */
+.oa-modal .oa-file {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--primary);
+  border-radius: 10px;
+  background: var(--bg);
+  transition: all 0.3s ease;
+}
+
+.oa-modal .oa-file:hover {
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(233, 120, 34, 0.12);
+}
+
+.oa-modal .oa-file:focus-within {
+  box-shadow: 0 0 0 3px rgba(233, 120, 34, 0.2);
+}
+
+.oa-modal .oa-file label {
+  margin: 0;
+  color: var(--black);
+  font-family: "Poppins";
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.oa-modal .oa-file input[type=file] {
+  width: 100%;
+  color: var(--text);
+  font-family: "Poppins";
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.oa-modal .oa-file input[type=file]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 16px;
+  border: 1px solid var(--primary);
+  border-radius: 50px;
+  background: var(--primary);
+  color: var(--white);
+  font-family: "Poppins";
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.oa-modal .oa-file input[type=file]::file-selector-button:hover {
+  background: var(--white);
+  color: var(--primary);
+}
+
+/* ---------- info note ---------- */
+.oa-modal .oa-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--primary);
+  background: var(--bg);
+  color: var(--black);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.oa-modal .oa-note[hidden] {
+  display: none;
+}
+
+/* ---------- actions ---------- */
+.oa-modal .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.oa-modal .form-actions .btn {
+  flex: 1 1 0;
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 12px;
+}
+
+@media only screen and (max-width: 540px) {
+  .oa-modal .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .oa-modal .form-actions .btn {
+    flex: none;
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .oa-modal .oa-dialog,
+  .oa-modal .oa-backdrop,
+  .oa-modal .oa-group {
+    animation: none;
+  }
+
+  .oa-modal * {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Order card: return status strip, return button, return-window note
+   ========================================================================== */
+
+/* status strip under the item (replaces the stacked <p> lines) */
+.od-item .od-return {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.od-item .od-return .od-return-meta {
+  color: var(--text);
+  font-family: "Poppins";
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.od-item .od-return .od-return-meta b {
+  color: var(--black);
+  font-weight: 600;
+}
+
+.od-item .od-return .od-return-note {
+  flex: 1 0 100%;
+  margin: 0;
+  color: #b22222;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* "Return" button inside the item card */
+.od-item .od-return-btn {
+  min-height: 34px;
+  margin-top: 10px;
+  padding: 0 16px;
+  font-size: 11px;
+}
+
+/* return window banner (sits above the action buttons) */
+.od-return-window {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--primary);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--black);
+  font-family: "Poppins";
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.od-return-window i {
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.od-return-window b {
+  font-weight: 600;
+}

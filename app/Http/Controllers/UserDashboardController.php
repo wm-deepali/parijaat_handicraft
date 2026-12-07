@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\City;
 use App\Models\Order;
 use App\Models\State;
 use App\Support\Region;
 use App\Models\Product;
 use App\Models\Wishlist;
 use App\Models\Currency;
+use App\Support\OrderRules;
+use App\Models\ReturnReason;
 use Illuminate\Http\Request;
 use App\Models\InvoiceSetting;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -98,20 +99,23 @@ class UserDashboardController extends Controller
         $wishlist = $this->wishlistItems($customer->id);
         $wishCount = $wishlist->count();
 
+        $returnReasons = ReturnReason::where('is_active', 1)->orderBy('sort_order')->get(['id', 'title']);
+
         return view('front-pages.dashboard', compact(
             'customer',
             'addresses',
             'states',
             'country',
             'orders',
-            'ordersTotal',
             'stats',
             'recent',
             'tracked',
-            'trackNotFound',
             'trackNo',
             'wishlist',
-            'wishCount'
+            'wishCount',
+            'ordersTotal',
+            'trackNotFound',
+            'returnReasons'
         ));
     }
 
@@ -129,6 +133,8 @@ class UserDashboardController extends Controller
             'latestPayment',
             'statusHistory',
             'refundTransactions',
+            'returns.returnReason',
+            'returns.refundTransaction'
         ];
     }
 
@@ -168,7 +174,16 @@ class UserDashboardController extends Controller
         [$statusLabel, $statusClass] = $statusMap[$o->status] ?? [ucfirst($o->status), 'processing'];
 
         // ── items ──
-        $items = $o->items->map(function ($i) use ($money) {
+        $returnLabels = [
+            'pending' => ['Return requested', 'pending'],
+            'approved' => ['Return approved', 'processing'],
+            'rejected' => ['Return rejected', 'cancelled'],
+            'completed' => ['Refund completed', 'delivered'],
+        ];
+        $returnsByItem = $o->returns->sortByDesc('id')->groupBy('order_item_id')->map(fn($g) => $g->first());
+        $returnOpen = OrderRules::canReturn($o);
+
+        $items = $o->items->map(function ($i) use ($money, $returnsByItem, $returnLabels, $returnOpen) {
             $thumb = null;
             if ($i->imageVariant && $i->imageVariant->image) {
                 $thumb = asset('storage/' . $i->imageVariant->image);
@@ -189,14 +204,25 @@ class UserDashboardController extends Controller
             }
 
             $addonsTotal = $i->addons->sum('price');
+            $r = $returnsByItem->get($i->id);
 
             return [
+                'id' => $i->id,
                 'name' => $i->product_name ?? ($i->product->name ?? 'Product'),
                 'thumb' => $thumb,
                 'variant' => $variant,
                 'qty' => $i->quantity,
                 'addons' => $i->addons->map(fn($a) => $a->detail . ' (' . $money($a->price) . ')')->all(),
                 'line' => $money(($i->price * $i->quantity) + $addonsTotal),
+                'return' => $r ? [
+                    'code' => 'RET-' . str_pad($r->id, 4, '0', STR_PAD_LEFT),
+                    'label' => $returnLabels[$r->status][0] ?? ucfirst($r->status),
+                    'class' => $returnLabels[$r->status][1] ?? 'processing',
+                    'note' => $r->status === 'rejected' ? $r->admin_note : null,
+                    'refund' => ($r->status === 'completed' && $r->refundTransaction)
+                        ? $money($r->refundTransaction->amount) : null,
+                ] : null,
+                'can_return' => $returnOpen && (!$r || $r->status === 'rejected'),
             ];
         })->all();
 
@@ -355,6 +381,10 @@ class UserDashboardController extends Controller
             'refund' => $refund,
             'steps' => $steps,
             'stages' => $stages,
+
+            'can_cancel' => OrderRules::canCancel($o),
+            'cancel_refund' => $o->payment_status === 'paid',
+            'return_deadline' => OrderRules::canReturn($o) ? OrderRules::returnDeadline($o)->format('d M Y') : null,
 
             'address' => [
                 'name' => $o->customer_name,

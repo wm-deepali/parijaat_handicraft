@@ -14,7 +14,7 @@ class CashfreeService
      * true  = charge in the customer's currency (needs international payments enabled on the Cashfree account)
      * false = always charge the INR value (orders.total_inr)
      */
-    public const CHARGE_IN_CUSTOMER_CURRENCY = true;
+    public const CHARGE_IN_CUSTOMER_CURRENCY = false;
 
     private const API_VERSION = '2025-01-01';
 
