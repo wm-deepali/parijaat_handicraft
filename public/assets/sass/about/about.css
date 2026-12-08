@@ -601,35 +601,24 @@
   margin: 0 0 14px;
   color: var(--black);
   font-family: "Poppins";
-  font-size: 56px;
+  font-size: 30px;
   font-weight: 600;
   line-height: 1;
 }
-@media only screen and (max-width: 1280px) {
-  .about-secB .stat-card .countNum {
-    font-size: 50px;
-  }
-}
-@media only screen and (max-width: 1024px) {
-  .about-secB .stat-card .countNum {
-    font-size: 46px;
-  }
-}
 @media only screen and (max-width: 991px) {
   .about-secB .stat-card .countNum {
-    font-size: 44px;
+    font-size: 26px;
   }
 }
 @media only screen and (max-width: 768px) {
   .about-secB .stat-card .countNum {
     margin-bottom: 12px;
-    font-size: 42px;
   }
 }
 @media only screen and (max-width: 540px) {
   .about-secB .stat-card .countNum {
     margin-bottom: 10px;
-    font-size: 38px;
+    font-size: 24px;
   }
 }
 .about-secB .stat-card h4 {

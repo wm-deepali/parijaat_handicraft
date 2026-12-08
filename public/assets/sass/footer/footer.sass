@@ -216,13 +216,15 @@ footer
 
   .foot-links
     display: grid
-    grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr
+    grid-template-columns: 340px repeat(4, auto)
+    justify-content: space-between
     gap: 40px 36px
     padding-bottom: 56px
     @include media(1280)
+      grid-template-columns: 300px repeat(4, auto)
       gap: 36px 28px
     @include media(1024)
-      grid-template-columns: repeat(3, minmax(0, 1fr))
+      grid-template-columns: repeat(4, minmax(0, 1fr))
       gap: 34px 24px
       padding-bottom: 50px
     @include media(768)

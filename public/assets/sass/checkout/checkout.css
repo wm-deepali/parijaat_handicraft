@@ -1719,8 +1719,8 @@
   display: block;
   width: 100%;
   aspect-ratio: 1/1;
-  -o-object-fit: cover;
-     object-fit: cover;
+  -o-object-fit: contain;
+     object-fit: contain;
   border: 1px solid var(--border);
   border-radius: 12px;
 }
@@ -1957,6 +1957,7 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
+  margin: 12px 0 0;
 }
 .checkout-secA .place-btn i {
   transition: transform 0.3s ease;

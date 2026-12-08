@@ -988,7 +988,7 @@ $danger: #c0392b
         display: block
         width: 100%
         aspect-ratio: 1 / 1
-        object-fit: cover
+        object-fit: contain
         border: 1px solid var(--border)
         border-radius: 12px
         @include media(540)
@@ -1139,6 +1139,7 @@ $danger: #c0392b
     justify-content: center
     gap: 10px
     width: 100%
+    margin: 12px 0  0
     i
       transition: transform 0.3s ease
     &:hover i

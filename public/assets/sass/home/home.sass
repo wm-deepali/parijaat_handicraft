@@ -4,29 +4,31 @@
   position: relative
   background: var(--white)
   margin-top: calc(var(--headerheight) + 45px)
+  height: calc(100vh - var(--headerheight))
+  @include media(1280)
+    height: auto
   @include media(991)
     margin-top: calc(var(--headerheight) + 20px)
+    height: auto
   @include media(540)
     margin-top: var(--headerheight)
-  height: calc( 100vh -  var(--headerheight))
-  @include media(991)
-    height: auto
   .singleSlider
     position: relative
     width: 100%
     height: calc(100vh - var(--headerheight))
-    min-height: 560px
     max-height: 820px
     overflow: hidden
     background: var(--white)
     @include media(1280)
-      min-height: 520px
+      height: auto
+      max-height: none
     @include media(991)
       height: auto
-      min-height: 0
       max-height: none
     .swiper-wrapper
       height: 100%
+      @include media(1280)
+        height: auto
       @include media(991)
         height: auto
     .swiper-slide
@@ -35,6 +37,8 @@
       align-items: stretch
       height: 100%
       overflow: hidden
+      @include media(1280)
+        height: auto
       @include media(991)
         flex-direction: column
         height: auto
@@ -50,16 +54,17 @@
           flex-basis: 40%
           padding: 0 32px 0 56px
         @include media(1024)
-          flex-basis: 46%
-          padding: 0 28px 0 40px
+          flex-basis: 40%
+          padding: 0 24px 0 32px
         @include media(991)
           order: 2
           flex: none
           padding: 32px 32px 64px
         @include media(768)
+          padding: 28px 24px 48px
           text-align: center
         @include media(540)
-          padding: 20px
+          padding: 20px 20px 36px
       .content-inner
         width: 100%
         max-width: 500px
@@ -74,7 +79,7 @@
         margin-bottom: 8px
         color: var(--black)
         font-family: $Poppins
-        font-size: 18px
+        font-size: 16px
         font-weight: 400
         text-transform: uppercase
         letter-spacing: 0.02em
@@ -92,33 +97,38 @@
       .hero-title
         margin: 0 0 22px
         color: var(--black)
-        font-size: 48px
+        font-size: 40px
         line-height: 1.15
         @include media(1280)
-          font-size: 44px
-        @include media(1024)
+          margin-bottom: 18px
           font-size: 40px
+        @include media(1024)
+          margin-bottom: 16px
+          font-size: 32px
         @include media(991)
-          font-size: 38px
+          margin-bottom: 18px
+          font-size: 36px
         @include media(768)
           font-size: 34px
         @include media(540)
           margin-bottom: 14px
-          font-size: 30px
+          font-size: 28px
       .hero-desc
         max-width: 470px
         margin: 0 0 40px
         color: var(--text)
         font-family: $Poppins
         font-size: 16px
-        line-height: 1.85
         @include media(1280)
-          margin-bottom: 32px
+          margin-bottom: 28px
           font-size: 15px
         @include media(1024)
-          font-size: 14px
+          margin-bottom: 22px
+          font-size: 13px
         @include media(991)
           max-width: 100%
+          margin-bottom: 28px
+          font-size: 14px
         @include media(768)
           margin-bottom: 28px
           line-height: 1.7
@@ -157,6 +167,10 @@
           font-size: 15px
         @include media(1024)
           min-width: 0
+          height: 46px
+          padding: 0 26px
+          font-size: 13px
+        @include media(991)
           height: 52px
           padding: 0 32px
           font-size: 14px
@@ -177,14 +191,11 @@
         min-width: 0
         margin: 0
         overflow: hidden
+        @include media(1280)
+          display: flex
         @include media(991)
           order: 1
           flex: none
-          height: 380px
-        @include media(768)
-          height: 320px
-        @include media(540)
-          height: 270px
         img
           position: absolute
           inset: 0
@@ -195,10 +206,13 @@
           object-position: center
           transform: scale(1.06)
           transition: transform 7s ease
-          @include media(768)
-            object-fit: cover
-         
-
+          @include media(1280)
+            position: relative
+            inset: auto
+            height: auto
+          @include media(991)
+            width: 100%
+            height: auto
       &.swiper-slide-active
         .slide-img img
           transform: scale(1)
@@ -243,15 +257,15 @@
         margin-top: -24px
         font-size: 13px
       @include media(991)
-        top: 190px
+        top: 26vw
         width: 44px
         height: 44px
         margin-top: -22px
         font-size: 12px
       @include media(768)
-        top: 160px
+        top: 26vw
       @include media(540)
-        top: 135px
+        top: 26vw
         width: 38px
         height: 38px
         margin-top: -19px
@@ -260,10 +274,12 @@
         outline: 2px solid var(--primary)
         outline-offset: 3px
     .singleSlider-prev
-      left: 24px
+      left: calc(33.3333% + 24px)
       transform: translateX(-14px)
+      @include media(1280)
+        left: calc(40% + 16px)
       @include media(1024)
-        left: 16px
+        left: calc(40% + 12px)
       @include media(991)
         left: 14px
       @include media(768)
@@ -1398,6 +1414,9 @@
       text-transform: uppercase
       letter-spacing: 0.14em
       line-height: 1
+      a
+        font-size: inherit
+        font-weight: inherit
       @include media(768)
         padding: 8px 14px
       @include media(540)

@@ -192,7 +192,6 @@
       height: 100%
       box-sizing: border-box
       object-fit: fill
-
 .product-secB
   padding: 0 0 70px
   @include media(1280)
@@ -203,88 +202,88 @@
     padding: 0 0 55px
   @include media(540)
     padding: 0 0 50px
-
   .tab-nav
     position: sticky
     top: calc(var(--headerheight) + 50px)
-    @include media(1280)
-      top: calc(var(--headerheight) + 44px)
-    @include media(1024)
-      top: calc(var(--headerheight) + 40px)
-    @include media(991)
-      top: calc(var(--headerheight) + 24px)
-    @include media(768)
-      top: calc(var(--headerheight) - 16px)
-    @include media(540)
-      top: calc(var(--headerheight) - 10px)
     z-index: 12
     display: flex
     align-items: center
     justify-content: flex-start
+    flex-wrap: nowrap
     gap: 40px
-    @include media(1280)
-      gap: 36px
-    @include media(1024)
-      gap: 32px
-    @include media(768)
-      gap: 28px
-    @include media(540)
-      gap: 20px
     width: 100%
+    max-width: 100%
+    min-width: 0
     margin: 0
-    padding: 0
-    @include media(768)
-      padding: 0 20px
-    @include media(540)
-      padding: 0 16px
+    padding: 0 30px
     list-style: none
     background: var(--white)
     border-radius: 10px
-    @include media(768)
-      border-radius: 8px
-    @include media(540)
-      border-radius: 6px
     box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px
     overflow-x: auto
+    overflow-y: hidden
+    overscroll-behavior-x: contain
+    -webkit-overflow-scrolling: touch
+    touch-action: pan-x pan-y
     scrollbar-width: none
-
+    -ms-overflow-style: none
+    -webkit-user-select: none
+    user-select: none
+    -webkit-tap-highlight-color: transparent
+    cursor: grab
+    @include media(1280)
+      top: calc(var(--headerheight) + 44px)
+      gap: 36px
+      padding: 0 28px
+    @include media(1024)
+      top: calc(var(--headerheight) + 40px)
+      gap: 32px
+      padding: 0 24px
+    @include media(991)
+      top: calc(var(--headerheight) + 24px)
+    @include media(768)
+      top: calc(var(--headerheight) - 16px)
+      gap: 28px
+      padding: 0 20px
+      border-radius: 8px
+    @include media(540)
+      top: calc(var(--headerheight) - 10px)
+      gap: 20px
+      padding: 0 16px
+      border-radius: 6px
     &::-webkit-scrollbar
       display: none
-
+      width: 0
+      height: 0
     li
       position: relative
       flex-shrink: 0
       padding: 20px 0
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 13px
+      font-weight: 500
+      text-transform: uppercase
+      letter-spacing: 0.14em
+      white-space: nowrap
+      cursor: pointer
+      -webkit-user-select: none
+      user-select: none
+      transition: color 0.3s ease
       @include media(1024)
         padding: 18px 0
+        font-size: 12px
+        letter-spacing: 0.12em
       @include media(768)
         padding: 16px 0
       @include media(540)
         padding: 15px 0
-      color: var(--text)
-      font-family: $Poppins
-      font-size: 13px
-      @include media(1024)
-        font-size: 12px
-      @include media(540)
         font-size: 11px
-      font-weight: 500
-      text-transform: uppercase
-      letter-spacing: 0.14em
-      @include media(1024)
-        letter-spacing: 0.12em
-      @include media(540)
         letter-spacing: 0.1em
-      white-space: nowrap
-      cursor: pointer
-      transition: color 0.3s ease
-
       &:first-child
         margin-left: auto
-
       &:last-child
         margin-right: auto
-
       &::after
         content: ""
         position: absolute
@@ -294,16 +293,16 @@
         height: 2px
         background: var(--primary)
         transition: width 0.3s ease
-
       &:hover
         color: var(--black)
-
       &.active
         color: var(--black)
-
         &::after
           width: 100%
-
+      a
+        font-size: inherit
+        font-weight: inherit
+        color: inherit
   .tab-nav-content
     .tabs
       display: none
@@ -316,263 +315,234 @@
         padding-top: 34px
       @include media(540)
         padding-top: 28px
-
       &.active
         display: block
-
   .prod-head
     .heading
       width: 100%
       max-width: 667px
+      margin: 0 auto 36px
+      text-align: center
       @include media(1024)
         max-width: 560px
-      @include media(768)
-        max-width: 100%
-      margin: 0 auto 36px
-      @include media(1024)
         margin-bottom: 32px
       @include media(768)
+        max-width: 100%
         margin-bottom: 26px
       @include media(540)
         margin-bottom: 22px
-      text-align: center
-
       p
         margin: 12px 0 0
-        @include media(540)
-          margin-top: 10px
         color: var(--text)
         font-family: $Poppins
         font-size: 15px
+        line-height: 1.7
         @include media(1024)
           font-size: 14px
         @include media(540)
+          margin-top: 10px
           font-size: 13px
-        line-height: 1.7
-        @include media(540)
           line-height: 1.6
-
   .prod-toolbar
     display: flex
     align-items: center
+    justify-content: space-between
+    gap: 16px
+    margin-bottom: 30px
+    padding: 14px 0
+    border-top: 1px solid var(--border)
+    border-bottom: 1px solid var(--border)
+    @include media(1024)
+      gap: 14px
+      margin-bottom: 26px
+      padding: 12px 0
     @include media(768)
       align-items: stretch
       flex-direction: column
-    justify-content: space-between
-    gap: 16px
-    @include media(1024)
-      gap: 14px
+      margin-bottom: 24px
+      padding: 14px 0 0
+      border-bottom: 0
     @include media(540)
       gap: 12px
-    margin-bottom: 30px
-    @include media(1024)
-      margin-bottom: 26px
-    @include media(768)
-      margin-bottom: 24px
-    @include media(540)
       margin-bottom: 22px
-    padding: 14px 0
-    @include media(1024)
-      padding: 12px 0
-    @include media(768)
-      padding: 14px 0 0
-    @include media(540)
       padding: 12px 0 0
-    border-top: 1px solid var(--border)
-    border-bottom: 1px solid var(--border)
-    @include media(768)
-      border-bottom: 0
-
   .prod-count
     margin: 0
     color: var(--text)
     font-family: $Poppins
     font-size: 14px
+    letter-spacing: 0.04em
     @include media(1024)
       font-size: 13.5px
     @include media(768)
       font-size: 13px
+      text-align: center
     @include media(540)
       font-size: 12px
-    letter-spacing: 0.04em
-    @include media(768)
-      text-align: center
-
     b
       color: var(--black)
       font-weight: 600
-
   .prod-tools
     display: flex
-    @include media(768)
-      display: grid
-      grid-template-columns: repeat(2, minmax(0, 1fr))
     align-items: center
     gap: 16px
     @include media(1024)
       gap: 12px
     @include media(768)
+      display: grid
+      grid-template-columns: repeat(2, minmax(0, 1fr))
       gap: 10px
     @include media(540)
       gap: 8px
-
   .tool-btn
     display: inline-flex
     align-items: center
     justify-content: center
     gap: 10px
-    @include media(1024)
-      gap: 8px
-    @include media(540)
-      gap: 6px
-    @include media(768)
-      width: 100%
     padding: 10px 24px
-    @include media(1024)
-      padding: 10px 18px
-    @include media(768)
-      padding: 11px 14px
-    @include media(540)
-      padding: 11px 10px
     background: transparent
     border: 1px solid var(--black)
     border-radius: 50px
     color: var(--black)
     font-family: $Poppins
     font-size: 12px
-    @include media(768)
-      font-size: 11px
-    @include media(540)
-      font-size: 10px
     font-weight: 500
     text-transform: uppercase
     letter-spacing: 0.14em
-    @include media(1024)
-      letter-spacing: 0.12em
-    @include media(540)
-      letter-spacing: 0.1em
     white-space: nowrap
     cursor: pointer
     transition: all 0.3s ease
-
+    @include media(1024)
+      gap: 8px
+      padding: 10px 18px
+      letter-spacing: 0.12em
+    @include media(768)
+      width: 100%
+      padding: 11px 14px
+      font-size: 11px
+    @include media(540)
+      gap: 6px
+      padding: 11px 10px
+      font-size: 10px
+      letter-spacing: 0.1em
     i
       font-size: 12px
       @include media(540)
         font-size: 11px
-
     &:hover
       background: var(--black)
       color: var(--white)
-
   .prod-sort
     display: flex
     align-items: center
     gap: 12px
     @include media(1024)
       gap: 10px
-   
     @include media(768)
       flex: 1 1 0
       min-width: 0
-      border: 1px solid #000
       padding: 8px 18px
+      border: 1px solid #000
       border-radius: 50px
-
     label
       color: var(--black)
       font-family: $Poppins
       font-size: 12px
-      @include media(1024)
-        font-size: 11px
       font-weight: 500
       text-transform: uppercase
       letter-spacing: 0.14em
-      @include media(1024)
-        letter-spacing: 0.1em
       white-space: nowrap
+      @include media(1024)
+        font-size: 11px
+        letter-spacing: 0.1em
       @include media(768)
         position: absolute
         width: 1px
         height: 1px
         overflow: hidden
         clip: rect(0 0 0 0)
-
     .sort-box
       position: relative
       @include media(768)
         width: 100%
-
-
       .custom-select
         min-width: 210px
         @include media(768)
           min-width: 150px
+        @include media(540)
+          min-width: 0
         &:before
           display: none
-
       i
         position: absolute
         top: 50%
         right: 16px
+        font-size: 10px
+        transform: translateY(-50%)
+        pointer-events: none
         @include media(1024)
           right: 14px
         @include media(540)
           right: 12px
-        font-size: 10px
-        transform: translateY(-50%)
-        pointer-events: none
-
   .prod-grid
     display: grid
     grid-template-columns: repeat(5, minmax(0, 1fr))
-    @include media(1280)
-      grid-template-columns: repeat(4, minmax(0, 1fr))
-    @include media(991)
-      grid-template-columns: repeat(3, minmax(0, 1fr))
-    @include media(768)
-      grid-template-columns: repeat(2, minmax(0, 1fr))
     gap: 36px 24px
     @include media(1280)
+      grid-template-columns: repeat(4, minmax(0, 1fr))
       gap: 32px 20px
     @include media(1024)
       gap: 30px 18px
     @include media(991)
+      grid-template-columns: repeat(3, minmax(0, 1fr))
       gap: 28px 16px
     @include media(768)
+      grid-template-columns: repeat(2, minmax(0, 1fr))
       gap: 26px 14px
     @include media(540)
       gap: 24px 12px
-
     .prod_cart
       min-width: 0
-
+    > p
+      grid-column: 1 / -1
+      justify-self: center
+      width: 100%
+      max-width: 520px
+      margin: 0 auto
+      padding: 60px 0
+      text-align: center
+      @include media(1280)
+        padding: 54px 0
+      @include media(1024)
+        padding: 48px 0
+      @include media(768)
+        padding: 40px 0
+      @include media(540)
+        padding: 32px 0
   .load-more
     margin-top: 54px
+    text-align: center
     @include media(1024)
       margin-top: 48px
     @include media(768)
       margin-top: 44px
     @include media(540)
       margin-top: 38px
-    text-align: center
-
     .btn
       @include media(768)
         justify-content: center
       @include media(540)
         display: flex
         width: 100%
-
     p
       margin: 16px 0 0
-      @include media(540)
-        margin-top: 12px
       color: var(--text)
       font-family: $Poppins
       font-size: 12px
-      @include media(540)
-        font-size: 11px
       letter-spacing: 0.08em
+      @include media(540)
+        margin-top: 12px
+        font-size: 11px
 
 .product-secC
   padding: 70px 0

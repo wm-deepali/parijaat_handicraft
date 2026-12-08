@@ -1287,8 +1287,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js"></script>
 
     <!-- ================= Project JS ================= -->
-    <script type="text/javascript" src="{{ asset('assets/js/animate.js')}}"></script>
-    <script type="text/javascript" src="{{ asset('assets/js/fancybox.js')}}"></script>
     <script type="text/javascript" src="{{ asset('assets/js/function.js')}}"></script>
     <script type="text/javascript" src="{{ asset('assets/js/main.js')}}"></script>
     <script>

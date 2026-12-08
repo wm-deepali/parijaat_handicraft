@@ -1672,6 +1672,11 @@
 }
 .cart-secA .delivery-box .pin-result b {
   font-weight: 600;
+  font-size: inherit;
+}
+.cart-secA .delivery-box .pin-result span {
+  font-size: inherit;
+  font-weight: inherit;
 }
 .cart-secA .delivery-box .del-points {
   display: flex;
@@ -1872,6 +1877,7 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
+  margin-top: 12px;
 }
 .cart-secA .price-box .place-btn i {
   transition: transform 0.3s ease;
