@@ -33,6 +33,11 @@
     <!-- ================= Animation / Popup CSS ================= -->
     <link rel="stylesheet" href="{{ asset('assets/css/animate.css')}}" />
     <link rel="stylesheet" href="{{ asset('assets/css/fancybox.css')}}" />
+    
+    <meta name="author" content="Web Mingo IT Solutions Pvt. Ltd.">
+
+    <link rel="author" href="https://webmingo.com/">
+    
 
     @include('layouts.tracking-head')
     @stack('styles')
@@ -47,6 +52,8 @@
         $soc = $general->socials;
         $wishCount = $wishOn ? count(\App\Models\Wishlist::currentProductIds()) : 0;
         $offer = \App\Support\OfferPopup::build();
+        $privacySlug = $policyPages->keys()->first(fn($s) => str_contains($s, 'privacy'));
+        $termsSlug = $policyPages->keys()->first(fn($s) => str_contains($s, 'term'));
     @endphp
 
     @if (!empty($seo?->body_scripts))
@@ -140,10 +147,9 @@
             <div class="container-fluid">
                 <div class="main-wrapper">
                     <div class="colA">
-                          <a href="{{ route('home') }}" class="logo">
+                        <a href="{{ route('home') }}" class="logo">
                             <img src="{{ $general->header_logo_url ?: asset('assets/images/logo.png') }}"
-                                alt="{{ $general->brand }}"
-                                title="{{ $general->brand }}" width="180" height="54" />
+                                alt="{{ $general->brand }}" title="{{ $general->brand }}" width="180" height="54" />
                         </a>
                     </div>
 
@@ -418,7 +424,7 @@
 
         @if ($promiseCards->isNotEmpty())
             <div class="foot-promise">
-                <div class="container">
+                <div class="container-fluid">
                     <ul class="promise-list">
                         @foreach ($promiseCards as $item)
                             <li>
@@ -445,7 +451,7 @@
                         </picture>
                     </figure>
                 @endif
-                <div class="container">
+                <div class="container-fluid">
                     <div class="news-box">
                         <h3>{{ $newsSection->title }}</h3>
                         @if ($newsSection->description)
@@ -460,20 +466,20 @@
                             </div>
                             <button type="submit" class="btn btn-primary">Subscribe</button>
                         </form>
-                        @isset($policyPages['privacy-policy'])
+                        @if ($privacySlug)
                             <p class="news-note">
                                 Your personal data will be used to support your experience
                                 throughout this website, as described in our
-                                <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>.
+                                <a href="{{ route('page.show', $privacySlug) }}">Privacy Policy</a>.
                             </p>
-                        @endisset
+                        @endif
                     </div>
                 </div>
             </div>
         @endif
 
         <div class="foot-main">
-            <div class="container">
+            <div class="container-fluid">
                 <div class="foot-links">
                     <div class="foot-col foot-about">
                         <h5>About us</h5>
@@ -529,10 +535,8 @@
                     <div class="foot-col">
                         <h5>Quick Links</h5>
                         <ul>
-                            @foreach (['privacy-policy', 'terms-conditions', 'shipping-policy', 'returns-exchange', 'refund-cancellation-policy'] as $pSlug)
-                                @if (isset($policyPages[$pSlug]))
-                                    <li><a href="{{ route('page.show', $pSlug) }}">{{ $policyPages[$pSlug] }}</a></li>
-                                @endif
+                            @foreach ($policyPages as $pSlug => $pTitle)
+                                <li><a href="{{ route('page.show', $pSlug) }}">{{ $pTitle }}</a></li>
                             @endforeach
                             <li><a href="{{ route('dashboard') }}#tab-2">Track Order</a></li>
                             @if ($wishOn)
@@ -568,13 +572,15 @@
             </div>
 
             <div class="foot-bar">
-                <div class="container">
+                <div class="container-fluid">
                     <div class="bar-grid">
-                        <p class="bar-copy">
-                            {{ $general->footer_copyright ?: '© ' . date('Y') . ' ' . $general->brand . '. All Rights Reserved.' }}
-                            Design &amp; Developed by
-                            <a href="javascript:void(0)" target="_blank" rel="noopener">Web Mingo</a>
-                        </p>
+
+<p class="bar-copy">
+    {{ $general->footer_copyright ?: '© 2017 - ' . date('Y') . ' ' . $general->brand . '. All Rights Reserved.' }}
+    Website Design &amp; Developed by
+    <a href="https://webmingo.com/" target="_blank" rel="noopener noreferrer">Web Mingo</a>
+</p>
+
                         <ul class="bar-pay" aria-label="Accepted payments">
                             <li><span class="pay-upi">UPI</span></li>
                             <li><i class="fa-brands fa-cc-visa"></i></li>
@@ -809,11 +815,8 @@
                 </button>
 
                 <a href="{{ route('home') }}" class="ham-logo">
-                     <a href="{{ route('home') }}" class="logo">
-                            <img src="{{ $general->header_logo_url ?: asset('assets/images/logo.png') }}"
-                                alt="{{ $general->brand }}"
-                                title="{{ $general->brand }}" width="180" height="54" />
-                        </a>
+                    <img src="{{ $general->header_logo_url ?: asset('assets/images/logo.png') }}"
+                        alt="{{ $general->brand }}" title="{{ $general->brand }}" width="180" height="54" />
                 </a>
 
                 <button class="close close-btn" type="button" aria-label="Close menu">
@@ -863,6 +866,9 @@
                         <li><a href="{{ route('contact') }}">Help &amp; Support</a></li>
                         <li @class(['active' => request()->routeIs('contact')])><a href="{{ route('contact') }}">Contact
                                 Us</a></li>
+                        @foreach ($policyPages as $pSlug => $pTitle)
+                            <li><a href="{{ route('page.show', $pSlug) }}">{{ $pTitle }}</a></li>
+                        @endforeach
                     </ul>
                 </div>
 
@@ -1158,17 +1164,16 @@
                         <button type="submit" class="btn btn-primary pop-submit">
                             Register Account
                         </button>
-                        @if (isset($policyPages['terms-conditions']) || isset($policyPages['privacy-policy']))
+                        @if ($termsSlug || $privacySlug)
                             <p class="pop-note">
                                 By continuing, you agree to our
-                                @isset($policyPages['terms-conditions'])
-                                    <a href="{{ route('page.show', 'terms-conditions') }}">Terms &amp; Conditions</a>
-                                @endisset
-                                @if (isset($policyPages['terms-conditions']) && isset($policyPages['privacy-policy'])) and
+                                @if ($termsSlug)
+                                    <a href="{{ route('page.show', $termsSlug) }}">Terms &amp; Conditions</a>
                                 @endif
-                                @isset($policyPages['privacy-policy'])
-                                    <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>
-                                @endisset.
+                                @if ($termsSlug && $privacySlug) and @endif
+                                @if ($privacySlug)
+                                    <a href="{{ route('page.show', $privacySlug) }}">Privacy Policy</a>
+                                @endif.
                             </p>
                         @endif
                     </form>
@@ -1761,7 +1766,7 @@
                         ga4: { name: 'login', params: { method: @json(is_string($flashLogin) ? $flashLogin : 'email_password') } }
                     });
                 @endif
-                                                            });
+                                                                                });
         </script>
     @endif
 

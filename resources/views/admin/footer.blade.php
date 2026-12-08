@@ -50,11 +50,11 @@ body {
 <div class="admin-footer-bar">
     <div class="footer-left">
         <i class="fa-solid fa-shield-halved" style="color:#303d89;font-size:11px"></i>
-        &copy; {{ date('Y') }} <strong>Parijaat Handicraftgo E-Commerce Admin</strong> — All rights reserved
+        &copy; {{ date('Y') }} <strong>Parijat Handicraft | E-Commerce Admin</strong> — All rights reserved
     </div>
     <div class="footer-right">
-        Crafted with <span class="footer-heart"><i class="fa-solid fa-heart"></i></span> by
-        <a href="#" target="_blank">Webmingo</a>
+        Website Design & Developed  <span class="footer-heart"><i class="fa-solid fa-heart"></i></span> by
+        <a href="https://webmingo.com" target="_blank">Web Mingo</a>
         &nbsp;·&nbsp;
         <span style="color:#babec3">v1.0.0</span>
     </div>

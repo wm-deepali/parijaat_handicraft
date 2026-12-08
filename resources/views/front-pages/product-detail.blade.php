@@ -81,56 +81,61 @@
 
                 <div class="detail-layout">
 
-<!-- GALLERY -->
-<div class="detail-gallery">
-    <div class="gallery-main">
-        @if ($wishOn)
-            <button type="button" @class(['gallery-wish', 'wish-btn', 'is-wished' => $wished])
-                aria-label="{{ $wished ? 'Remove from wishlist' : 'Add to wishlist' }}"
-                aria-pressed="{{ $wished ? 'true' : 'false' }}" data-id="{{ $product->id }}">
-                <i class="{{ $wished ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
-            </button>
-        @endif
+                    <!-- GALLERY -->
+                                      <!-- GALLERY -->
+                    <div class="detail-gallery">
+                        <div class="gallery-main">
+                            @if ($wishOn)
+                                <button type="button" @class(['gallery-wish', 'wish-btn', 'is-wished' => $wished])
+                                    aria-label="{{ $wished ? 'Remove from wishlist' : 'Add to wishlist' }}"
+                                    aria-pressed="{{ $wished ? 'true' : 'false' }}" data-id="{{ $product->id }}">
+                                    <i class="{{ $wished ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
+                                </button>
+                            @endif
 
-        <div class="swiper detailMain">
-            <div class="swiper-wrapper">
-                @forelse ($images as $img)
-                    <div class="swiper-slide">
-                        <a href="{{ asset('storage/' . $img->image) }}" class="gallery-img glightbox"
-                            data-gallery="product">
-                            <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $product->name }}"
-                                @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif />
-                        </a>
+                            <div class="swiper detailMain">
+                                <div class="swiper-wrapper">
+                                    @forelse ($images as $img)
+                                        <div class="swiper-slide">
+                                            <a href="{{ asset('storage/' . $img->image) }}" class="gallery-img glightbox"
+                                                data-gallery="product">
+                                                <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $product->name }}"
+                                                    @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif />
+                                            </a>
+                                        </div>
+                                    @empty
+                                        <div class="swiper-slide">
+                                            <span class="gallery-img">
+                                                <img src="{{ $product->display_image }}" alt="{{ $product->name }}" />
+                                            </span>
+                                        </div>
+                                    @endforelse
+                                </div>
+                            </div>
+
+                            <span class="gallery-counter">01 / {{ str_pad(max(1, $images->count()), 2, '0', STR_PAD_LEFT) }}</span>
+
+                            <div class="g-nav" @if ($images->count() <= 1) style="display:none" @endif>
+                                <button type="button" class="g-prev" aria-label="Previous image"><i
+                                        class="fa-solid fa-chevron-left"></i></button>
+                                <button type="button" class="g-next" aria-label="Next image"><i
+                                        class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="thumb-list swiper" @if ($images->count() <= 1) style="display:none" @endif>
+                            <div class="swiper-wrapper">
+                                @foreach ($images as $img)
+                                    <div class="swiper-slide">
+                                        <button type="button" @class(['active' => $loop->first])
+                                            aria-label="View image {{ $loop->iteration }}">
+                                            <img src="{{ asset('storage/' . ($img->thumb ?? $img->image)) }}" alt="" loading="lazy" />
+                                        </button>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
-                @empty
-                    <div class="swiper-slide">
-                        <span class="gallery-img">
-                            <img src="{{ $product->display_image }}" alt="{{ $product->name }}" />
-                        </span>
-                    </div>
-                @endforelse
-            </div>
-        </div>
-
-        <span class="gallery-counter">01 / {{ str_pad(max(1, $images->count()), 2, '0', STR_PAD_LEFT) }}</span>
-
-        <div class="g-nav" @if ($images->count() <= 1) style="display:none" @endif>
-            <button type="button" class="g-prev" aria-label="Previous image"><i
-                    class="fa-solid fa-chevron-left"></i></button>
-            <button type="button" class="g-next" aria-label="Next image"><i
-                    class="fa-solid fa-chevron-right"></i></button>
-        </div>
-    </div>
-
-    <div class="thumb-list" @if ($images->count() <= 1) style="display:none" @endif>
-        @foreach ($images as $img)
-            <button type="button" @class(['active' => $loop->first])
-                aria-label="View image {{ $loop->iteration }}">
-                <img src="{{ asset('storage/' . ($img->thumb ?? $img->image)) }}" alt="" loading="lazy" />
-            </button>
-        @endforeach
-    </div>
-</div>
 
 
                     <!-- INFO -->
@@ -508,7 +513,7 @@
                             <small class="eyebrow">Behind This Piece</small>
                             <h3>Made by Hand, Piece by Piece.</h3>
                             <p>
-                                Every Parijaat brass piece is shaped, finished and checked by
+                                Every Parijat brass piece is shaped, finished and checked by
                                 hand before it reaches your home.
                             </p>
                         </div>
@@ -548,7 +553,7 @@
         <div class="heading">
             <small class="eyebrow">Customer Reviews</small>
             <h3>What Our Customers Say.</h3>
-            <p>Honest words from people who bring Parijaat home.</p>
+            <p>Honest words from people who bring Parijat home.</p>
         </div>
 
         <div class="review-summary">
@@ -822,336 +827,363 @@
 @endphp
 
 @push('scripts')
-    <script>
-        $(function () {
-            var pad = function (n) { return ("0" + n).slice(-2); };
+<script>
+    $(function () {
+        var pad = function (n) { return ("0" + n).slice(-2); };
 
-            var REGION = @json($regionJs);
-            var BASE = @json($jsBase);
-            var VARIANTS = @json($variantData);
-            var PRODUCT_NAME = @json($product->name);
-            var PRODUCT_ID = {{ $product->id }};
+        var REGION = @json($regionJs);
+        var BASE = @json($jsBase);
+        var VARIANTS = @json($variantData);
+        var PRODUCT_NAME = @json($product->name);
+        var PRODUCT_ID = {{ $product->id }};
 
-            // original gallery (must be captured BEFORE new Swiper)
-            var origSlides = $(".detailMain .swiper-wrapper").html();
-            var origThumbs = $(".thumb-list").html();
-            var origCount = $(".detailMain .swiper-slide").length;
-            var galleryVariantId = null;
+        // original gallery (must be captured BEFORE new Swiper)
+        var origSlides = $(".detailMain .swiper-wrapper").html();
+        var origThumbs = $(".thumb-list .swiper-wrapper").html();
+        var origCount = $(".detailMain .swiper-slide").length;
+        var galleryVariantId = null;
 
-            var main;
-            if (document.querySelector(".detailMain")) {
-                main = new Swiper(".detailMain", {
-                    speed: 600,
-                    navigation: { nextEl: ".g-next", prevEl: ".g-prev" },
-                    pagination: {
-                        el: ".gallery-counter",
-                        type: "fraction",
-                        formatFractionCurrent: pad,
-                        formatFractionTotal: pad,
-                    },
-                });
+        var main, thumbs;
 
-                main.on("slideChange", function () {
-                    $(".thumb-list button").removeClass("active").eq(main.activeIndex).addClass("active");
-                });
-            }
-
-            $(document).on("click", ".thumb-list button", function () {
-                if (main) main.slideTo($(this).index());
-            });
-
-            var lightbox = GLightbox({ selector: ".glightbox", touchNavigation: true, loop: true });
-
-            function refreshGallery(count) {
-                if (!main) return;
-                main.update();
-                main.slideTo(0, 0);
-                main.pagination.render();
-                main.pagination.update();
-                $(".g-nav, .thumb-list").toggle(count > 1);
-                lightbox.reload();
-            }
-
-            function setGallery(variant) {
-                var id = variant ? variant.id : null;
-                if (id === galleryVariantId) return;
-                galleryVariantId = id;
-                if (!main) return;
-
-                if (!variant || !variant.images.length) {
-                    main.removeAllSlides();
-                    main.appendSlide(origSlides);
-                    $(".thumb-list").html(origThumbs);
-                    refreshGallery(origCount);
-                    return;
+        if (document.querySelector(".thumb-list")) {
+            thumbs = new Swiper(".thumb-list", {
+                slidesPerView: 5,
+                spaceBetween: 8,
+                breakpoints: {
+                    541: { spaceBetween: 10 },
+                    769: { spaceBetween: 12 }
                 }
-
-                var slides = "", thumbs = "";
-                variant.images.forEach(function (im, i) {
-                    slides += '<div class="swiper-slide"><a href="' + im.full + '" class="gallery-img glightbox" data-gallery="product">' +
-                        '<img src="' + im.full + '" alt="' + $("<i>").text(PRODUCT_NAME).html() + '" /></a></div>';
-                    thumbs += '<button type="button"' + (i === 0 ? ' class="active"' : '') + '><img src="' + im.thumb + '" alt="" /></button>';
-                });
-                main.removeAllSlides();
-                main.appendSlide(slides);
-                $(".thumb-list").html(thumbs);
-                refreshGallery(variant.images.length);
-            }
-
-            function selection() {
-                var s = {};
-                $("input[data-attr]:checked").each(function () {
-                    s[$(this).data("attr")] = parseInt($(this).val(), 10);
-                });
-                return s;
-            }
-
-            function hasType(type) {
-                return VARIANTS.some(function (v) { return v.type === type; });
-            }
-
-            var MAX_QTY = 10;
-var TIERS = @json($tiersJs);
-var MIN_QTY = Math.max(BASE.minQty || 1, TIERS.length ? TIERS[0].from : 1);
-
-function tierFor(qty) {
-    if (!TIERS.length) return null;
-    var hit = null;
-    TIERS.forEach(function (t) { if (qty >= t.from && (t.to === null || qty <= t.to)) hit = t; });
-    return hit || (qty < TIERS[0].from ? TIERS[0] : TIERS[TIERS.length - 1]);
-}
-
-function match(type, sel) {
-    var chosen = Object.keys(sel).map(function (k) { return sel[k]; });
-    var found = null;
-    VARIANTS.forEach(function (v) {
-        if (v.type !== type) return;
-        var vals = Object.keys(v.attrs).map(function (k) { return parseInt(v.attrs[k], 10); });
-        if (!vals.length) return;
-        var ok = vals.every(function (id) { return chosen.indexOf(id) !== -1; });
-        if (ok && (!found || vals.length > Object.keys(found.attrs).length)) found = v;
-    });
-    return found;
-}
-
-
-            function conv(n) {
-    var d = REGION.decimals, p = Math.pow(10, d);
-    return Math.round(n * REGION.factor * p) / p;
-}
-function fmt(v) {
-    var s = v.toLocaleString("en-US", {
-        minimumFractionDigits: REGION.decimals,
-        maximumFractionDigits: REGION.decimals
-    });
-    return REGION.symbol + (REGION.space ? " " : "") + s;
-}
-function money(n) { return fmt(conv(n)); }
-
-           function cartPayload() {
-    var sel = selection();
-    var pv = match("price", sel), sv = match("stock", sel), kv = match("sku", sel), iv = match("image", sel);
-    return {
-        product_id: PRODUCT_ID,
-        quantity: parseInt($(".qty-input").first().val(), 10) || MIN_QTY,
-        selected_values: Object.keys(sel).map(function (k) { return sel[k]; }),
-        price_variant_id: pv ? pv.id : null,
-        image_variant_id: iv ? iv.id : null,
-        stock_variant_id: sv ? sv.id : null,
-        sku_variant_id: kv ? kv.id : null,
-        addon_ids: $('input[name="addons[]"]:checked').map(function () { return parseInt(this.value, 10); }).get()
-    };
-}
-            window.getCartPayload = cartPayload;
-
-           function apply() {
-    var sel = selection();
-    var pv = match("price", sel), sv = match("stock", sel), kv = match("sku", sel), iv = match("image", sel);
-
-    var stock = sv ? sv.stock : BASE.stock;
-    var avail = sv ? sv.available : true;
-    if (hasType("stock") && !sv) { stock = 0; avail = false; }
-    var blocked = [pv, kv, iv].some(function (v) { return v && v.available === false; });
-    var out = blocked || !avail || stock <= 0;
-
-    var cap = TIERS.length ? (TIERS[TIERS.length - 1].to || 9999) : 10;
-    MAX_QTY = out ? 1 : Math.max(1, Math.min(cap, stock));
-
-    var qty = parseInt($(".qty-input").first().val(), 10) || MIN_QTY;
-    if (qty > MAX_QTY) qty = MAX_QTY;
-    if (qty < MIN_QTY) qty = MIN_QTY;
-    $(".qty-input").val(qty);
-
-    // range tier price wins over the variant price (all values here are in the DEFAULT currency)
-    var tier  = tierFor(qty);
-    var price = tier ? tier.price : (pv ? pv.price : BASE.price);
-    var mrp   = tier ? BASE.mrp : (pv ? (pv.mrp || pv.price) : BASE.mrp);
-
-    // convert each piece on its own and round it, exactly like PHP's @money does,
-    // so the page shows the same amounts as the cards, the add-on labels and the cart
-    var addonC = 0;
-    $('input[name="addons[]"]:checked').each(function () {
-        addonC += conv(parseFloat($(this).data("price")) || 0);
-    });
-
-    var cUnit    = conv(price) + addonC;
-    var cUnitMrp = conv(Math.max(mrp, price)) + addonC;
-    var total    = cUnit * qty;
-    var totalMrp = cUnitMrp * qty;
-    var off = mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
-
-    $("#priceNow").text(fmt(total));
-    $("#priceOld").text(fmt(totalMrp)).toggle(off > 0);
-    $("#priceOff").text(off + "% OFF").toggle(off > 0);
-    $(".ds-price").text(fmt(total));
-    $(".ds-off").text(off + "% OFF").toggle(off > 0);
-
-    if (TIERS.length) {
-        $(".range-tier").each(function () {
-            $(this).toggleClass("active", !!tier && +$(this).data("from") === tier.from);
-        });
-        $("#priceTax").text("Inclusive of all taxes. " + fmt(cUnit) + " per piece × " + qty + " = " + fmt(total));
-    } else {
-        $("#priceTax").text(
-            "Inclusive of all taxes." +
-            (off > 0 ? " You save " + fmt(totalMrp - total) + "." : "") +
-            (qty > 1 ? " (" + fmt(cUnit) + " each)" : "")
-        );
-    }
-
-    var sku = kv && kv.sku ? kv.sku : (pv && pv.sku ? pv.sku : BASE.sku);
-    if (sku) $("#skuText").text(sku);
-
-    $("#stockLabel").text(out ? "Out of stock" : "Ready to ship");
-    $(".stock-dispatch").toggle(!out);
-    $("#stockNote").text(!out && stock <= 10 ? "Only " + stock + (stock === 1 ? " piece" : " pieces") + " left" : "");
-    $("#stockPill").html('<i class="fa-solid fa-circle"></i> ' + (out ? "Out of Stock" : "In Stock"));
-
-    var $cartBtns = $(".info-actions .js-add-cart, .detail-sticky .js-add-cart");
-    var $buyBtns  = $(".info-actions .js-buy-now, .detail-sticky .js-buy-now");
-
-    $cartBtns.prop("disabled", out);
-    $buyBtns.toggleClass("disabled", out)
-        .css({ "pointer-events": out ? "none" : "", "opacity": out ? ".5" : "" });
-    setGallery(iv);
-    $cartBtns.attr("data-selection", JSON.stringify(cartPayload()));
-
-}
-
-var QTY = ".detail-secA, .detail-sticky";
-$(document).on("click", ".detail-secA .qty-plus, .detail-secA .qty-minus, .detail-sticky .qty-plus, .detail-sticky .qty-minus", function () {
-    var v = parseInt($(this).siblings(".qty-input").val(), 10) || MIN_QTY;
-    v = $(this).hasClass("qty-plus") ? Math.min(MAX_QTY, v + 1) : Math.max(MIN_QTY, v - 1);
-    $(".qty-input").val(v);
-    apply();
-});
-$(document).on("change", ".detail-secA .qty-input, .detail-sticky .qty-input", function () {
-    var v = parseInt($(this).val(), 10) || MIN_QTY;
-    $(".qty-input").val(Math.min(MAX_QTY, Math.max(MIN_QTY, v)));
-    apply();
-});
-
-
-            $(document).on("change", "input[data-attr]", function () {
-                $(this).closest(".opt-group").find(".opt-value").text($(this).data("name"));
-                apply();
             });
-            $(document).on("change", 'input[name="addons[]"]', apply);
+        }
 
-    
-            var bar = document.querySelector(".detail-sticky");
-            var target = document.querySelector(".info-actions");
-            if (bar && target) {
-                new IntersectionObserver(function (e) {
-                    bar.classList.toggle("show", !e[0].isIntersecting && e[0].boundingClientRect.top < 0);
-                }).observe(target);
+        function setActiveThumb(i) {
+            $(".thumb-list button").removeClass("active").eq(i).addClass("active");
+            if (!thumbs) return;
+            if (i < thumbs.activeIndex) {
+                thumbs.slideTo(i);
+            } else if (i > thumbs.activeIndex + 4) {
+                thumbs.slideTo(i - 4);
+            }
+        }
+
+        if (document.querySelector(".detailMain")) {
+            main = new Swiper(".detailMain", {
+                speed: 600,
+                navigation: { nextEl: ".g-next", prevEl: ".g-prev" },
+                pagination: {
+                    el: ".gallery-counter",
+                    type: "fraction",
+                    formatFractionCurrent: pad,
+                    formatFractionTotal: pad,
+                },
+            });
+
+            main.on("slideChange", function () {
+                setActiveThumb(main.activeIndex);
+            });
+        }
+
+        $(document).on("click", ".thumb-list button", function () {
+            if (!main) return;
+            var i = $(this).closest(".swiper-slide").index();
+            if (i < 0) return;
+            if (main.slides.length <= i) main.update();
+            main.slideTo(i);
+            setActiveThumb(i);
+        });
+
+        var lightbox = GLightbox({ selector: ".glightbox", touchNavigation: true, loop: true });
+
+        function refreshGallery(count) {
+            if (!main) return;
+            main.update();
+            main.slideTo(0, 0);
+            main.pagination.render();
+            main.pagination.update();
+            $(".g-nav, .thumb-list").toggle(count > 1);
+            if (thumbs) {
+                thumbs.update();
+                thumbs.slideTo(0, 0);
+            }
+            lightbox.reload();
+        }
+
+        function setGallery(variant) {
+            var id = variant ? variant.id : null;
+            if (id === galleryVariantId) return;
+            galleryVariantId = id;
+            if (!main) return;
+
+            if (!variant || !variant.images.length) {
+                main.removeAllSlides();
+                main.appendSlide(origSlides);
+                $(".thumb-list .swiper-wrapper").html(origThumbs);
+                refreshGallery(origCount);
+                return;
             }
 
-            $(document).on("submit", ".pin-form", function (e) {
-    e.preventDefault();
-    var $f = $(this), pin = $.trim($f.find('[name="pincode"]').val());
-    var $res = $(".pin-result"), $txt = $res.find("span");
+            var slides = "", thumbsHtml = "";
+            variant.images.forEach(function (im, i) {
+                slides += '<div class="swiper-slide"><a href="' + im.full + '" class="gallery-img glightbox" data-gallery="product">' +
+                    '<img src="' + im.full + '" alt="' + $("<i>").text(PRODUCT_NAME).html() + '" /></a></div>';
+                thumbsHtml += '<div class="swiper-slide"><button type="button"' + (i === 0 ? ' class="active"' : '') + '><img src="' + im.thumb + '" alt="" /></button></div>';
+            });
+            main.removeAllSlides();
+            main.appendSlide(slides);
+            $(".thumb-list .swiper-wrapper").html(thumbsHtml);
+            refreshGallery(variant.images.length);
+        }
 
-    function show(ok, msg) {
-        $res.removeClass("ok err").addClass(ok ? "ok" : "err");
-        $txt.text(msg);
-    }
+        function selection() {
+            var s = {};
+            $("input[data-attr]:checked").each(function () {
+                s[$(this).data("attr")] = parseInt($(this).val(), 10);
+            });
+            return s;
+        }
 
-    if (!/^\d{6}$/.test(pin)) { show(false, "Enter a valid 6-digit pincode."); return; }
+        function hasType(type) {
+            return VARIANTS.some(function (v) { return v.type === type; });
+        }
 
-    $f.find("button").prop("disabled", true);
-    $.getJSON($f.attr("action"), { pincode: pin })
-        .done(function (r) {
-            if (!r.status) { show(false, r.message); return; }
-            var place = [r.district, r.state].filter(Boolean).join(", ");
-            var msg = "Delivery available" + (place ? " to " + place : "");
-            if (r.eta) msg += ". Estimated " + r.eta + (r.eta_date ? " (by " + r.eta_date + ")" : "");
-            show(true, msg + ".");
-        })
-        .fail(function (xhr) {
-            var err = xhr.responseJSON && xhr.responseJSON.errors && xhr.responseJSON.errors.pincode;
-            show(false, err ? err[0] : "Could not check right now. Please try again.");
-        })
-        .always(function () { $f.find("button").prop("disabled", false); });
-});
+        var MAX_QTY = 10;
+        var TIERS = @json($tiersJs);
+        var MIN_QTY = Math.max(BASE.minQty || 1, TIERS.length ? TIERS[0].from : 1);
 
-$(document).on("click", ".js-share", function (e) {
-    e.preventDefault();
-    window.open(this.href, "share", "width=600,height=500,noopener");
-});
+        function tierFor(qty) {
+            if (!TIERS.length) return null;
+            var hit = null;
+            TIERS.forEach(function (t) { if (qty >= t.from && (t.to === null || qty <= t.to)) hit = t; });
+            return hit || (qty < TIERS[0].from ? TIERS[0] : TIERS[TIERS.length - 1]);
+        }
 
-$(document).on("click", ".js-copy-link", function () {
-    var url = $(this).data("url"), $i = $(this).find("i");
-    var done = function () {
-        $i.removeClass("fa-link").addClass("fa-check");
-        setTimeout(function () { $i.removeClass("fa-check").addClass("fa-link"); }, 1500);
-    };
-    if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(done);
-    } else {
-        var t = $("<input>").val(url).appendTo("body").select();
-        document.execCommand("copy"); t.remove(); done();
-    }
-});
+        function match(type, sel) {
+            var chosen = Object.keys(sel).map(function (k) { return sel[k]; });
+            var found = null;
+            VARIANTS.forEach(function (v) {
+                if (v.type !== type) return;
+                var vals = Object.keys(v.attrs).map(function (k) { return parseInt(v.attrs[k], 10); });
+                if (!vals.length) return;
+                var ok = vals.every(function (id) { return chosen.indexOf(id) !== -1; });
+                if (ok && (!found || vals.length > Object.keys(found.attrs).length)) found = v;
+            });
+            return found;
+        }
 
-$(document).on("submit", ".review-form", function (e) {
-    e.preventDefault();
-    var $f = $(this), $msg = $f.find(".rf-msg"), $btn = $f.find('[type="submit"]');
+        function conv(n) {
+            var d = REGION.decimals, p = Math.pow(10, d);
+            return Math.round(n * REGION.factor * p) / p;
+        }
+        function fmt(v) {
+            var s = v.toLocaleString("en-US", {
+                minimumFractionDigits: REGION.decimals,
+                maximumFractionDigits: REGION.decimals
+            });
+            return REGION.symbol + (REGION.space ? " " : "") + s;
+        }
+        function money(n) { return fmt(conv(n)); }
 
-    function say(ok, text) {
-        $msg.removeClass("ok err").addClass(ok ? "ok" : "err").text(text).show();
-    }
+        function cartPayload() {
+            var sel = selection();
+            var pv = match("price", sel), sv = match("stock", sel), kv = match("sku", sel), iv = match("image", sel);
+            return {
+                product_id: PRODUCT_ID,
+                quantity: parseInt($(".qty-input").first().val(), 10) || MIN_QTY,
+                selected_values: Object.keys(sel).map(function (k) { return sel[k]; }),
+                price_variant_id: pv ? pv.id : null,
+                image_variant_id: iv ? iv.id : null,
+                stock_variant_id: sv ? sv.id : null,
+                sku_variant_id: kv ? kv.id : null,
+                addon_ids: $('input[name="addons[]"]:checked').map(function () { return parseInt(this.value, 10); }).get()
+            };
+        }
+        window.getCartPayload = cartPayload;
 
-    if (!$f.find('[name="rating"]:checked').length) { say(false, "Please select a star rating."); return; }
-    if ($.trim($f.find('[name="review"]').val()).length < 10) { say(false, "Please write at least 10 characters."); return; }
-    if (($f.find('[name="photos[]"]')[0].files || []).length > 5) { say(false, "You can upload up to 5 photos."); return; }
+        function apply() {
+            var sel = selection();
+            var pv = match("price", sel), sv = match("stock", sel), kv = match("sku", sel), iv = match("image", sel);
 
-    $btn.prop("disabled", true);
-    $.ajax({
-        url: $f.attr("action"),
-        method: "POST",
-        data: new FormData(this),
-        processData: false,
-        contentType: false,
-        headers: { Accept: "application/json" }
-    })
-    .done(function (r) {
-        say(true, r.message);
-        $f[0].reset();
-        $f.find(".upload-preview").empty();
-        setTimeout(function () { $(".review-pop .close").trigger("click"); }, 2200);
-    })
-    .fail(function (xhr) {
-        var j = xhr.responseJSON || {}, first;
-        if (j.errors) first = Object.values(j.errors)[0][0];
-        say(false, first || j.message || "Could not submit your review. Please try again.");
-        $btn.prop("disabled", false);
-    });
-});
+            var stock = sv ? sv.stock : BASE.stock;
+            var avail = sv ? sv.available : true;
+            if (hasType("stock") && !sv) { stock = 0; avail = false; }
+            var blocked = [pv, kv, iv].some(function (v) { return v && v.available === false; });
+            var out = blocked || !avail || stock <= 0;
 
+            var cap = TIERS.length ? (TIERS[TIERS.length - 1].to || 9999) : 10;
+            MAX_QTY = out ? 1 : Math.max(1, Math.min(cap, stock));
+
+            var qty = parseInt($(".qty-input").first().val(), 10) || MIN_QTY;
+            if (qty > MAX_QTY) qty = MAX_QTY;
+            if (qty < MIN_QTY) qty = MIN_QTY;
+            $(".qty-input").val(qty);
+
+            // range tier price wins over the variant price (all values here are in the DEFAULT currency)
+            var tier  = tierFor(qty);
+            var price = tier ? tier.price : (pv ? pv.price : BASE.price);
+            var mrp   = tier ? BASE.mrp : (pv ? (pv.mrp || pv.price) : BASE.mrp);
+
+            // convert each piece on its own and round it, exactly like PHP's @money does,
+            // so the page shows the same amounts as the cards, the add-on labels and the cart
+            var addonC = 0;
+            $('input[name="addons[]"]:checked').each(function () {
+                addonC += conv(parseFloat($(this).data("price")) || 0);
+            });
+
+            var cUnit    = conv(price) + addonC;
+            var cUnitMrp = conv(Math.max(mrp, price)) + addonC;
+            var total    = cUnit * qty;
+            var totalMrp = cUnitMrp * qty;
+            var off = mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
+
+            $("#priceNow").text(fmt(total));
+            $("#priceOld").text(fmt(totalMrp)).toggle(off > 0);
+            $("#priceOff").text(off + "% OFF").toggle(off > 0);
+            $(".ds-price").text(fmt(total));
+            $(".ds-off").text(off + "% OFF").toggle(off > 0);
+
+            if (TIERS.length) {
+                $(".range-tier").each(function () {
+                    $(this).toggleClass("active", !!tier && +$(this).data("from") === tier.from);
+                });
+                $("#priceTax").text("Inclusive of all taxes. " + fmt(cUnit) + " per piece × " + qty + " = " + fmt(total));
+            } else {
+                $("#priceTax").text(
+                    "Inclusive of all taxes." +
+                    (off > 0 ? " You save " + fmt(totalMrp - total) + "." : "") +
+                    (qty > 1 ? " (" + fmt(cUnit) + " each)" : "")
+                );
+            }
+
+            var sku = kv && kv.sku ? kv.sku : (pv && pv.sku ? pv.sku : BASE.sku);
+            if (sku) $("#skuText").text(sku);
+
+            $("#stockLabel").text(out ? "Out of stock" : "Ready to ship");
+            $(".stock-dispatch").toggle(!out);
+            $("#stockNote").text(!out && stock <= 10 ? "Only " + stock + (stock === 1 ? " piece" : " pieces") + " left" : "");
+            $("#stockPill").html('<i class="fa-solid fa-circle"></i> ' + (out ? "Out of Stock" : "In Stock"));
+
+            var $cartBtns = $(".info-actions .js-add-cart, .detail-sticky .js-add-cart");
+            var $buyBtns  = $(".info-actions .js-buy-now, .detail-sticky .js-buy-now");
+
+            $cartBtns.prop("disabled", out);
+            $buyBtns.toggleClass("disabled", out)
+                .css({ "pointer-events": out ? "none" : "", "opacity": out ? ".5" : "" });
+            setGallery(iv);
+            $cartBtns.attr("data-selection", JSON.stringify(cartPayload()));
+        }
+
+        var QTY = ".detail-secA, .detail-sticky";
+        $(document).on("click", ".detail-secA .qty-plus, .detail-secA .qty-minus, .detail-sticky .qty-plus, .detail-sticky .qty-minus", function () {
+            var v = parseInt($(this).siblings(".qty-input").val(), 10) || MIN_QTY;
+            v = $(this).hasClass("qty-plus") ? Math.min(MAX_QTY, v + 1) : Math.max(MIN_QTY, v - 1);
+            $(".qty-input").val(v);
             apply();
         });
-    </script>
+        $(document).on("change", ".detail-secA .qty-input, .detail-sticky .qty-input", function () {
+            var v = parseInt($(this).val(), 10) || MIN_QTY;
+            $(".qty-input").val(Math.min(MAX_QTY, Math.max(MIN_QTY, v)));
+            apply();
+        });
+
+        $(document).on("change", "input[data-attr]", function () {
+            $(this).closest(".opt-group").find(".opt-value").text($(this).data("name"));
+            apply();
+        });
+        $(document).on("change", 'input[name="addons[]"]', apply);
+
+        var bar = document.querySelector(".detail-sticky");
+        var target = document.querySelector(".info-actions");
+        if (bar && target) {
+            new IntersectionObserver(function (e) {
+                bar.classList.toggle("show", !e[0].isIntersecting && e[0].boundingClientRect.top < 0);
+            }).observe(target);
+        }
+
+        $(document).on("submit", ".pin-form", function (e) {
+            e.preventDefault();
+            var $f = $(this), pin = $.trim($f.find('[name="pincode"]').val());
+            var $res = $(".pin-result"), $txt = $res.find("span");
+
+            function show(ok, msg) {
+                $res.removeClass("ok err").addClass(ok ? "ok" : "err");
+                $txt.text(msg);
+            }
+
+            if (!/^\d{6}$/.test(pin)) { show(false, "Enter a valid 6-digit pincode."); return; }
+
+            $f.find("button").prop("disabled", true);
+            $.getJSON($f.attr("action"), { pincode: pin })
+                .done(function (r) {
+                    if (!r.status) { show(false, r.message); return; }
+                    var place = [r.district, r.state].filter(Boolean).join(", ");
+                    var msg = "Delivery available" + (place ? " to " + place : "");
+                    if (r.eta) msg += ". Estimated " + r.eta + (r.eta_date ? " (by " + r.eta_date + ")" : "");
+                    show(true, msg + ".");
+                })
+                .fail(function (xhr) {
+                    var err = xhr.responseJSON && xhr.responseJSON.errors && xhr.responseJSON.errors.pincode;
+                    show(false, err ? err[0] : "Could not check right now. Please try again.");
+                })
+                .always(function () { $f.find("button").prop("disabled", false); });
+        });
+
+        $(document).on("click", ".js-share", function (e) {
+            e.preventDefault();
+            window.open(this.href, "share", "width=600,height=500,noopener");
+        });
+
+        $(document).on("click", ".js-copy-link", function () {
+            var url = $(this).data("url"), $i = $(this).find("i");
+            var done = function () {
+                $i.removeClass("fa-link").addClass("fa-check");
+                setTimeout(function () { $i.removeClass("fa-check").addClass("fa-link"); }, 1500);
+            };
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(done);
+            } else {
+                var t = $("<input>").val(url).appendTo("body").select();
+                document.execCommand("copy"); t.remove(); done();
+            }
+        });
+
+        $(document).on("submit", ".review-form", function (e) {
+            e.preventDefault();
+            var $f = $(this), $msg = $f.find(".rf-msg"), $btn = $f.find('[type="submit"]');
+
+            function say(ok, text) {
+                $msg.removeClass("ok err").addClass(ok ? "ok" : "err").text(text).show();
+            }
+
+            if (!$f.find('[name="rating"]:checked').length) { say(false, "Please select a star rating."); return; }
+            if ($.trim($f.find('[name="review"]').val()).length < 10) { say(false, "Please write at least 10 characters."); return; }
+            if (($f.find('[name="photos[]"]')[0].files || []).length > 5) { say(false, "You can upload up to 5 photos."); return; }
+
+            $btn.prop("disabled", true);
+            $.ajax({
+                url: $f.attr("action"),
+                method: "POST",
+                data: new FormData(this),
+                processData: false,
+                contentType: false,
+                headers: { Accept: "application/json" }
+            })
+            .done(function (r) {
+                say(true, r.message);
+                $f[0].reset();
+                $f.find(".upload-preview").empty();
+                setTimeout(function () { $(".review-pop .close").trigger("click"); }, 2200);
+            })
+            .fail(function (xhr) {
+                var j = xhr.responseJSON || {}, first;
+                if (j.errors) first = Object.values(j.errors)[0][0];
+                say(false, first || j.message || "Could not submit your review. Please try again.");
+                $btn.prop("disabled", false);
+            });
+        });
+
+        apply();
+    });
+</script>
 
     @if(!empty($viewItemScript))
         <script>

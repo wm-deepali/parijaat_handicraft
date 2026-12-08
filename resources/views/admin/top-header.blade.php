@@ -8,7 +8,7 @@
   <meta name="keywords" content="Parijaat Handicraft E-Commerce Admin">
   <meta name="author" content="Webmingo">
   <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>Admin Dashboard | Parijaat Handicraft</title>
+  <title>Admin Dashboard | Parijat Handicraft</title>
 
   @php
       $favicon = $general?->favicon;
@@ -226,7 +226,7 @@ body {
             <!-- Logo -->
             <div class="admin-logo">
                 <div class="admin-logo-text">
-                    <span class="admin-logo-brand">Parijaat Handicraft</span>
+                    <span class="admin-logo-brand">Parijat Handicraft</span>
                     <span class="admin-logo-sub">Admin Panel</span>
                 </div>
             </div>

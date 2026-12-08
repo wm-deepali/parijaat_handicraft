@@ -879,13 +879,13 @@
                                 <!-- OFFICIAL STORE (current site, highlighted, first) -->
                                 <div class="swiper-slide">
                                     <a href="{{ route('products') }}" class="mp-card mp-official"
-                                        aria-label="Continue shopping on Parijaat Handicraft">
+                                        aria-label="Continue shopping on Parijat Handicraft">
                                         <figure class="mp-logo">
-                                            <img src="{{ asset('assets/images/logo.png') }}" alt="Parijaat Handicraft"
+                                            <img src="{{ asset('assets/images/logo.png') }}" alt="Parijat Handicraft"
                                                 width="160" height="60" loading="lazy" />
                                         </figure>
                                         <small class="mp-here">You're Shopping Here</small>
-                                        <h4>Parijaat Handicraft</h4>
+                                        <h4>Parijat Handicraft</h4>
                                         <p>Our official store with exclusive coupons and festive offers.</p>
                                         <span class="mp-link">Continue Shopping <i class="fa-solid fa-arrow-right"></i></span>
                                     </a>

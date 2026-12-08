@@ -379,7 +379,7 @@
                                         </span>
                                         <span class="method-text">
                                             <strong>Standard Delivery</strong>
-                                            <small>3–7 working days · Tracked</small>
+                                            <small>10-15 working days · Tracked</small>
                                             <span
                                                 class="method-price {{ $summary['shipping'] > 0 ? '' : 'is-free' }}">{{ $shipText }}</span>
                                         </span>
