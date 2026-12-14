@@ -9,6 +9,11 @@
 @php
     // gallery: default image first
     $images = $product->images->sortByDesc(fn($i) => (int) $i->is_default)->values();
+    
+    $galleryJs = $images->map(fn ($i) => [
+    'full'  => asset('storage/' . $i->image),
+    'thumb' => asset('storage/' . ($i->thumb ?? $i->image)),
+])->values();
 
     $category = $product->category;
     $sub = $product->subcategory;
@@ -97,8 +102,7 @@
                                 <div class="swiper-wrapper">
                                     @forelse ($images as $img)
                                         <div class="swiper-slide">
-                                            <a href="{{ asset('storage/' . $img->image) }}" class="gallery-img glightbox"
-                                                data-gallery="product">
+                                            <a href="{{ asset('storage/' . $img->image) }}" class="gallery-img">
                                                 <img src="{{ asset('storage/' . $img->image) }}" alt="{{ $product->name }}"
                                                     @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif />
                                             </a>
@@ -837,102 +841,94 @@
         var PRODUCT_NAME = @json($product->name);
         var PRODUCT_ID = {{ $product->id }};
 
-        // original gallery (must be captured BEFORE new Swiper)
-        var origSlides = $(".detailMain .swiper-wrapper").html();
-        var origThumbs = $(".thumb-list .swiper-wrapper").html();
-        var origCount = $(".detailMain .swiper-slide").length;
-        var galleryVariantId = null;
+       
+var DEFAULT_GALLERY = @json($galleryJs);
+if (!DEFAULT_GALLERY.length) {
+    DEFAULT_GALLERY = [{ full: @json($product->display_image), thumb: @json($product->display_image) }];
+}
 
-        var main, thumbs;
+var main = null, thumbs = null;
+var currentGallery = DEFAULT_GALLERY;
+var galleryKey = null;
+var altText = $("<i>").text(PRODUCT_NAME).html();
 
-        if (document.querySelector(".thumb-list")) {
-            thumbs = new Swiper(".thumb-list", {
-                slidesPerView: 5,
-                spaceBetween: 8,
-                breakpoints: {
-                    541: { spaceBetween: 10 },
-                    769: { spaceBetween: 12 }
-                }
-            });
+function renderGallery(list) {
+    currentGallery = list;
+
+    if (main) { main.destroy(true, true); main = null; }
+    if (thumbs) { thumbs.destroy(true, true); thumbs = null; }
+
+    var slides = "", thumbsHtml = "";
+    list.forEach(function (im, i) {
+        slides += '<div class="swiper-slide"><a href="' + im.full + '" class="gallery-img">' +
+            '<img src="' + im.full + '" alt="' + altText + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ' /></a></div>';
+        thumbsHtml += '<div class="swiper-slide"><button type="button"' + (i === 0 ? ' class="active"' : '') +
+            ' aria-label="View image ' + (i + 1) + '"><img src="' + im.thumb + '" alt="" loading="lazy" /></button></div>';
+    });
+
+    $(".detailMain .swiper-wrapper").html(slides);
+    $(".thumb-list .swiper-wrapper").html(thumbsHtml);
+    $(".g-nav").toggle(list.length > 1);
+    $(".thumb-list").toggle(list.length > 1);
+
+    thumbs = new Swiper(".thumb-list", {
+        slidesPerView: 5,
+        spaceBetween: 8,
+        watchSlidesProgress: true,
+        breakpoints: { 541: { spaceBetween: 10 }, 769: { spaceBetween: 12 } }
+    });
+
+    main = new Swiper(".detailMain", {
+        speed: 600,
+        navigation: { nextEl: ".g-next", prevEl: ".g-prev" },
+        pagination: {
+            el: ".gallery-counter",
+            type: "fraction",
+            formatFractionCurrent: pad,
+            formatFractionTotal: pad
         }
+    });
 
-        function setActiveThumb(i) {
-            $(".thumb-list button").removeClass("active").eq(i).addClass("active");
-            if (!thumbs) return;
-            if (i < thumbs.activeIndex) {
-                thumbs.slideTo(i);
-            } else if (i > thumbs.activeIndex + 4) {
-                thumbs.slideTo(i - 4);
-            }
-        }
+    main.on("slideChange", function () { setActiveThumb(main.activeIndex); });
+}
 
-        if (document.querySelector(".detailMain")) {
-            main = new Swiper(".detailMain", {
-                speed: 600,
-                navigation: { nextEl: ".g-next", prevEl: ".g-prev" },
-                pagination: {
-                    el: ".gallery-counter",
-                    type: "fraction",
-                    formatFractionCurrent: pad,
-                    formatFractionTotal: pad,
-                },
-            });
+function setActiveThumb(i) {
+    $(".thumb-list button").removeClass("active").eq(i).addClass("active");
+    if (!thumbs) return;
+    if (i < thumbs.activeIndex) thumbs.slideTo(i);
+    else if (i > thumbs.activeIndex + 4) thumbs.slideTo(i - 4);
+}
 
-            main.on("slideChange", function () {
-                setActiveThumb(main.activeIndex);
-            });
-        }
+function setGallery(variant) {
+    var useVariant = variant && variant.images && variant.images.length;
+    var key = useVariant ? "v" + variant.id : "default";
+    if (key === galleryKey) return;
+    galleryKey = key;
+    renderGallery(useVariant ? variant.images : DEFAULT_GALLERY);
+}
 
-        $(document).on("click", ".thumb-list button", function () {
-            if (!main) return;
-            var i = $(this).closest(".swiper-slide").index();
-            if (i < 0) return;
-            if (main.slides.length <= i) main.update();
-            main.slideTo(i);
-            setActiveThumb(i);
-        });
+// thumbnail click -> change main image
+$(document).off("click.thumb").on("click.thumb", ".thumb-list button", function (e) {
+    e.preventDefault();
+    if (!main) return;
+    var i = $(".thumb-list button").index(this);
+    if (i < 0) return;
+    main.slideTo(i);
+    setActiveThumb(i);
+});
 
-        var lightbox = GLightbox({ selector: ".glightbox", touchNavigation: true, loop: true });
+// zoom -> always opens ALL current images
+$(document).off("click.zoom").on("click.zoom", ".detailMain a.gallery-img", function (e) {
+    e.preventDefault();
+    var els = currentGallery.map(function (im) { return { href: im.full, type: "image" }; });
+    var start = $(this).closest(".swiper-slide").index();
+    var lb = GLightbox({ elements: els, touchNavigation: true, loop: true, zoomable: true });
+    lb.on("close", function () { setTimeout(function () { lb.destroy(); }, 300); });
+    lb.openAt(start < 0 ? 0 : start);
+});
 
-        function refreshGallery(count) {
-            if (!main) return;
-            main.update();
-            main.slideTo(0, 0);
-            main.pagination.render();
-            main.pagination.update();
-            $(".g-nav, .thumb-list").toggle(count > 1);
-            if (thumbs) {
-                thumbs.update();
-                thumbs.slideTo(0, 0);
-            }
-            lightbox.reload();
-        }
-
-        function setGallery(variant) {
-            var id = variant ? variant.id : null;
-            if (id === galleryVariantId) return;
-            galleryVariantId = id;
-            if (!main) return;
-
-            if (!variant || !variant.images.length) {
-                main.removeAllSlides();
-                main.appendSlide(origSlides);
-                $(".thumb-list .swiper-wrapper").html(origThumbs);
-                refreshGallery(origCount);
-                return;
-            }
-
-            var slides = "", thumbsHtml = "";
-            variant.images.forEach(function (im, i) {
-                slides += '<div class="swiper-slide"><a href="' + im.full + '" class="gallery-img glightbox" data-gallery="product">' +
-                    '<img src="' + im.full + '" alt="' + $("<i>").text(PRODUCT_NAME).html() + '" /></a></div>';
-                thumbsHtml += '<div class="swiper-slide"><button type="button"' + (i === 0 ? ' class="active"' : '') + '><img src="' + im.thumb + '" alt="" /></button></div>';
-            });
-            main.removeAllSlides();
-            main.appendSlide(slides);
-            $(".thumb-list .swiper-wrapper").html(thumbsHtml);
-            refreshGallery(variant.images.length);
-        }
+galleryKey = "default";
+renderGallery(DEFAULT_GALLERY);
 
         function selection() {
             var s = {};

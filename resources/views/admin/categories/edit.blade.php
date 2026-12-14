@@ -256,7 +256,7 @@
                                 </div>
 
                                 <div class="field-group">
-                                    <label class="field-label">Sub Title</label>
+                                    <label class="field-label">H1</label>
                                     <input type="text" name="sub_title"
                                         value="{{ $category->sub_title }}"
                                         class="field-input">
