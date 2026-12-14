@@ -39,6 +39,7 @@ use App\Http\Controllers\Admin\{
     OrderReportController,
     OrderReturnController,
     BulkEnquiryController,
+    ShippingRateController,
     AdminSettingController,
     ReturnReasonController,
     AnnouncementController,
@@ -126,6 +127,8 @@ Route::middleware('maintenance.mode')->group(function () {
     Route::post('/checkout/ajax-register', [CustomerAuthController::class, 'ajaxRegister'])->middleware('throttle:10,1')->name('checkout.ajax-register');
     Route::post('/checkout/track-step', [CheckoutController::class, 'trackStep'])->middleware('throttle:30,1')->name('checkout.track-step');
     Route::get('/states/{state}/cities', [CheckoutController::class, 'cities'])->name('state.cities');
+    Route::get('/countries/{iso}/states', [CheckoutController::class, 'countryStates'])->name('country.states');
+    Route::post('/checkout/shipping-method', [CheckoutController::class, 'setShippingMethod'])->middleware('throttle:30,1')->name('checkout.shipping-method');
 
     Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->middleware('throttle:60,1')->name('wishlist.toggle');
 
@@ -223,6 +226,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('settings/countries', [CountryController::class, 'index'])->name('countries.index');
         Route::post('settings/countries', [CountryController::class, 'update'])->name('countries.update');
         Route::post('settings/countries/rates', [CountryController::class, 'refreshRates'])->name('countries.rates');
+
+        Route::get('shipping-rates', [ShippingRateController::class, 'index'])->name('shipping-rates.index');
+        Route::post('shipping-rates', [ShippingRateController::class, 'update'])->name('shipping-rates.update');
 
         Route::get('tax-classes', [TaxClassController::class, 'index'])->name('tax-classes.index');
         Route::post('tax-classes', [TaxClassController::class, 'update'])->name('tax-classes.update');

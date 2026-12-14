@@ -459,12 +459,24 @@
                                 </div>
 
                                 @include('admin.categories._tax-class-field')
-                                
+
+                                <div class="field-group">
+                                    <label class="field-label">Shipping Class</label>
+                                    <select name="shipping_class" class="field-select">
+                                        <option value="">Use default (Settings → Shipping Charges)</option>
+                                        @foreach (['pcs' => 'Based on Number of Pcs', 'weight' => 'Based on Weight', 'dimension' => 'Based on Dimension'] as $k => $l)
+                                            <option value="{{ $k }}" @selected(old('shipping_class') === $k)>{{ $l }}</option>
+                                        @endforeach
+                                    </select>
+                                    <div class="field-hint">How shipping is calculated for products in this category. A
+                                        sub category with no class uses its parent category's class.</div>
+                                </div>
+
                             </div>
                         </div>
 
                         @include('admin.categories._content-fields')
-                        
+
                         <!-- Size Chart -->
                         <div class="section-card">
                             <div class="section-card-header">

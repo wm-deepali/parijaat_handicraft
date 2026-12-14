@@ -138,6 +138,11 @@
                                 <i class="fa-solid fa-chevron-down fi currency-arrow"></i>
                             </li>
                         @endif
+                        <style>
+                            header .top_header .top-right .currency .custom-select.open .list{
+                                overflow: scroll
+                            }
+                            </style>
                     </ul>
                 </div>
             </div>

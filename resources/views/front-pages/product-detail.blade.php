@@ -195,7 +195,75 @@
 @endif
 
 
-                        @if (filled($product->short_description))
+
+                  <div class="info-delivery">
+    <div class="del-head">
+        <i class="fa-solid fa-location-dot"></i>
+        <b>{{ $showPincode ? 'Check Delivery' : 'Delivery to ' . $deliveryCountry }}</b>
+    </div>
+
+    {{-- Pincode sirf tab jab selected country India ho --}}
+    @if ($showPincode)
+        <form class="del-form" action="{{ route('pincode.check') }}" method="get">
+            <div class="pin-form">
+                <input type="text" name="pincode" inputmode="numeric" maxlength="6"
+                    placeholder="Enter your pincode" aria-label="Pincode" />
+                <button type="submit">Check</button>
+            </div>
+
+            <p class="pin-result">
+                <i class="fa-solid fa-circle-info"></i><span>Ordering from outside India? Delivery time and charges are shown at checkout.</span>
+            </p>
+        </form>
+    @endif
+
+    {{-- Delivery options (Settings → Shipping Charges → Delivery Types & Timeline) --}}
+    <div class="method-list" role="radiogroup" aria-label="Delivery options">
+        @forelse ($deliveryMethods as $m)
+            @php
+                $d = now()->addWeekdays(max(1, $m->max_days));
+                $days = ($m->min_days && $m->min_days !== $m->max_days)
+                    ? $m->min_days . '-' . $m->max_days
+                    : $m->max_days;
+            @endphp
+            <label class="method">
+                <input type="radio" name="delivery" value="{{ $m->code }}" @checked($loop->first) />
+                <span class="method-body">
+                    <span class="method-date" aria-hidden="true">
+                        <small>{{ $d->format('D') }}</small>
+                        <b>{{ $d->format('d') }}</b>
+                        <em>{{ $d->format('M') }}</em>
+                    </span>
+                    <span class="method-text">
+                        <strong>{{ $m->name }}</strong>
+                        <small>{{ $days }} working days{{ filled($m->note) ? ' · ' . $m->note : '' }}</small>
+                        @if ($m->code === 'standard' && $freeShipFrom > 0)
+                            <span class="method-price is-free">Free above @money($freeShipFrom)</span>
+                        @else
+                            <span class="method-price">Charges shown at checkout</span>
+                        @endif
+                    </span>
+                    <span class="radio-dot" aria-hidden="true"></span>
+                </span>
+            </label>
+        @empty
+            <p class="pin-result err" style="display:block">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Delivery to {{ $deliveryCountry }} is not available yet. Please contact us.</span>
+            </p>
+        @endforelse
+    </div>
+
+    <ul class="del-points">
+        @if ($freeShipFrom > 0)
+            <li><i class="fa-solid fa-truck-fast"></i> Free shipping on orders above @money($freeShipFrom)</li>
+        @endif
+        <li><i class="fa-solid fa-earth-asia"></i> Worldwide shipping with tracking</li>
+        <li><i class="fa-solid fa-box-open"></i> Packed to protect metal and finish</li>
+    </ul>
+</div>
+
+             @if (filled($product->short_description))
     <p class="info-desc">{{ strip_tags($product->short_description) }}</p>
 @endif
 
@@ -336,26 +404,6 @@
                             </li>
                         </ul>
 
-                        <div class="info-delivery">
-                            <div class="del-head">
-                                <i class="fa-solid fa-location-dot"></i><b>Check Delivery</b>
-                            </div>
-                            <form class="pin-form" action="{{ route('pincode.check') }}" method="get">
-    <input type="text" name="pincode" inputmode="numeric" maxlength="6"
-        placeholder="Enter your pincode" aria-label="Pincode" />
-    <button type="submit">Check</button>
-</form>
-<p class="pin-result">
-    <i class="fa-solid fa-circle-info"></i><span>Ordering from outside India? Delivery time and charges are shown at checkout.</span>
-</p>
-                            <ul class="del-points">
-                                @if ($freeShipFrom > 0)
-                                <li><i class="fa-solid fa-truck-fast"></i> Free shipping on orders above @money($freeShipFrom)</li>
-                                @endif
-                                <li><i class="fa-solid fa-earth-asia"></i> Worldwide shipping with tracking</li>
-                                <li><i class="fa-solid fa-box-open"></i> Packed to protect metal and finish</li>
-                            </ul>
-                        </div>
 
                         <div class="info-offers">
                             <div class="offers-head">
@@ -1095,7 +1143,7 @@ renderGallery(DEFAULT_GALLERY);
             }).observe(target);
         }
 
-        $(document).on("submit", ".pin-form", function (e) {
+        $(document).on("submit", ".del-form", function (e) {
             e.preventDefault();
             var $f = $(this), pin = $.trim($f.find('[name="pincode"]').val());
             var $res = $(".pin-result"), $txt = $res.find("span");
@@ -1180,6 +1228,41 @@ renderGallery(DEFAULT_GALLERY);
         apply();
     });
 </script>
+
+ <script>
+      $(function () {
+  var WORDS = 26 
+
+  $('.detail-info .info-desc').each(function () {
+    var $p = $(this),
+        words = $.trim($p.text()).split(/\s+/)
+
+    if (words.length <= WORDS) return
+
+    var $full = $p.clone().addClass('desc-full').hide(),
+        $btn = $('<button type="button" class="desc-toggle">Read more</button>'),
+        open = false
+
+    $p.text(words.slice(0, WORDS).join(' ') + '...').addClass('desc-short')
+    $p.after($full, $btn)
+
+    $btn.on('click', function () {
+      if (!open) {
+        open = true
+        $p.slideUp(300)
+        $full.slideDown(300)
+        $btn.text('Read less')
+      } else {
+        open = false
+        $full.slideUp(300)
+        $p.slideDown(300)
+        $btn.text('Read more')
+      }
+    })
+  })
+})
+</script>
+
 
     @if(!empty($viewItemScript))
         <script>

@@ -1445,6 +1445,37 @@
                             </div>
                         </div>
 
+                        <!-- Shipping -->
+<div class="section-card">
+    <div class="section-card-header">
+        <h5>Shipping</h5>
+    </div>
+    <div class="section-card-body">
+        <div class="field-group">
+            <label class="field-label">Weight (grams)</label>
+            <input type="number" min="0" step="1" name="weight" class="field-input"
+                value="{{ old('weight', $product->weight) }}" placeholder="e.g. 750">
+            <div class="field-hint">Used when the category ships by Weight (or Dimension).</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+            <div class="field-group" style="margin:0">
+                <label class="field-label">Length (cm)</label>
+                <input type="number" min="0" step="0.01" name="length" class="field-input" value="{{ old('length', $product->length) }}">
+            </div>
+            <div class="field-group" style="margin:0">
+                <label class="field-label">Width (cm)</label>
+                <input type="number" min="0" step="0.01" name="width" class="field-input" value="{{ old('width', $product->width) }}">
+            </div>
+            <div class="field-group" style="margin:0">
+                <label class="field-label">Height (cm)</label>
+                <input type="number" min="0" step="0.01" name="height" class="field-input" value="{{ old('height', $product->height) }}">
+            </div>
+        </div>
+        <div class="field-hint">Length, width and height are needed only when the category ships by Dimension (packed size).</div>
+    </div>
+</div>
+
                         <!-- Occasions -->
                         <div class="section-card">
                             <div class="section-card-header">
@@ -1955,8 +1986,11 @@
                 });
 
                 html += `</div></div>`;
-                $('#attribute-container').html(html);
-                $('#variant-btn-wrapper').show();
+               $('#attribute-container').html(html);
+
+// button sirf tab dikhe jab category ka koi attribute "Used for Variants" ho
+let hasVariantAttribute = response.some(item => item.used_for_variant);
+$('#variant-btn-wrapper').toggle(hasVariantAttribute);
 
                 // Expand accordions that were flagged open, and set their max-height.
                 $('.attr-accordion.open').each(function () {

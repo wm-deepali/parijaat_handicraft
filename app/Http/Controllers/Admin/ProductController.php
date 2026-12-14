@@ -242,6 +242,11 @@ class ProductController extends Controller
             'specifications' => 'nullable|array',
             'specifications.*.label' => 'nullable|string|max:80',
             'specifications.*.value' => 'nullable|string|max:255',
+
+            'weight' => 'nullable|integer|min:0',
+            'length' => 'nullable|numeric|min:0|max:9999',
+            'width' => 'nullable|numeric|min:0|max:9999',
+            'height' => 'nullable|numeric|min:0|max:9999',
         ]);
 
         $tiers = $this->cleanTiers($request);
@@ -280,6 +285,11 @@ class ProductController extends Controller
                 'stock' => $request->stock !== null && $request->stock !== '' ? $request->stock : 0,
                 'min_qty' => $request->min_qty !== null && $request->min_qty !== '' ? $request->min_qty : 1,
                 'delivery_time' => $request->delivery_time,
+
+                'weight' => $request->filled('weight') ? $request->weight : null,
+                'length' => $request->filled('length') ? $request->length : null,
+                'width' => $request->filled('width') ? $request->width : null,
+                'height' => $request->filled('height') ? $request->height : null,
 
                 'meta_title' => $request->meta_title,
                 'meta_description' => $request->meta_description,
@@ -607,6 +617,11 @@ class ProductController extends Controller
             'specifications.*.label' => 'nullable|string|max:80',
             'specifications.*.value' => 'nullable|string|max:255',
 
+            'weight' => 'nullable|integer|min:0',
+            'length' => 'nullable|numeric|min:0|max:9999',
+            'width' => 'nullable|numeric|min:0|max:9999',
+            'height' => 'nullable|numeric|min:0|max:9999',
+
         ]);
         $tiers = $this->cleanTiers($request);
 
@@ -646,6 +661,11 @@ class ProductController extends Controller
                 'stock' => $request->stock !== null && $request->stock !== '' ? $request->stock : 0,
                 'min_qty' => $request->min_qty !== null && $request->min_qty !== '' ? $request->min_qty : 1,
                 'delivery_time' => $request->delivery_time,
+
+                'weight' => $request->filled('weight') ? $request->weight : null,
+                'length' => $request->filled('length') ? $request->length : null,
+                'width' => $request->filled('width') ? $request->width : null,
+                'height' => $request->filled('height') ? $request->height : null,
 
                 'meta_title' => $request->meta_title,
                 'meta_description' => $request->meta_description,

@@ -21,6 +21,8 @@ use Illuminate\Support\Facades\Log;
 use App\Services\Tracking\CartTracker;
 // use Razorpay\Api\Api;   // Razorpay disabled for now
 use App\Services\CashfreeService;
+use App\Models\Country;
+use Illuminate\Support\Facades\Cookie;
 
 use App\Traits\FinalizesOrderPayment;
 
@@ -94,13 +96,42 @@ class CheckoutController extends Controller
         $beginCheckoutScript = \App\Services\Tracking\PixelTracker::beginCheckoutScript($cart);
 
         $summary = \App\Services\CartSummary::for($cart);
+        $payable = max(0, (float) $cart->items()->sum('total') - (float) $cart->discount);
+        $shippingOptions = ShippingCalculator::options($cart, $payable);
+        $shipSelected = ShippingCalculator::forCart($cart, $payable)['method'] ?? null;
 
         $codEnabled = $this->codAllowed();
 
         return view(
             'front-pages.checkout',
-            compact('cart', 'customer', 'addresses', 'defaultAddress', 'states', 'beginCheckoutScript', 'summary', 'codEnabled', 'country')
+            compact('cart', 'customer', 'addresses', 'defaultAddress', 'states', 'beginCheckoutScript', 'summary', 'codEnabled', 'country', 'shippingOptions', 'shipSelected')
         );
+    }
+
+    public function setShippingMethod(Request $request)
+    {
+        $request->validate(['method' => 'required|string|exists:shipping_methods,code']);
+
+        $customer = auth('customer')->user();
+
+        $cart = $customer
+            ? Cart::where('customer_id', $customer->id)->first()
+            : Cart::where('session_id', session()->getId())->whereNull('customer_id')->first();
+
+        if (!$cart) {
+            return response()->json(['success' => false, 'message' => 'Your cart is empty.'], 422);
+        }
+
+        $allowed = ShippingCalculator::methods(app(Region::class)->current())->pluck('code');
+
+        if (!$allowed->contains($request->method)) {
+            return response()->json(['success' => false, 'message' => 'This delivery option is not available.'], 422);
+        }
+
+        $cart->update(['shipping_method' => $request->method]);
+        $cart->recalculateTotals();
+
+        return response()->json(['success' => true]);
     }
 
     public function cities(State $state)
@@ -110,9 +141,38 @@ class CheckoutController extends Controller
         );
     }
 
+    public function countryStates(string $iso)
+    {
+        $country = app(Region::class)->options()->firstWhere('iso2', strtoupper($iso));
+
+        abort_unless($country, 404);
+
+        return response()->json(
+            State::where('country_id', $country->id)->orderBy('name')->get(['id', 'name'])
+        );
+    }
+
+    /** Form me chuna hua country (sirf enabled), warna header wala current country. */
+    private function addressCountry(?Request $request = null): ?Country
+    {
+        $region = app(Region::class);
+        $iso = strtoupper((string) $request?->input('country'));
+
+        return ($iso !== '' ? $region->options()->firstWhere('iso2', $iso) : null)
+            ?? $region->current();
+    }
+
+    /** Address ka country header wale country se alag ho to header (cookie) bhi usi par shift ho. */
+    private function rememberCountry(?Country $country): void
+    {
+        if ($country && $country->iso2 !== app(Region::class)->current()?->iso2) {
+            Cookie::queue('country', $country->iso2, 60 * 24 * 365);
+        }
+    }
+
     private function addressRules(Request $request): array
     {
-        $country = app(Region::class)->current();
+        $country = $this->addressCountry($request);
         $isIndia = !$country || $country->iso2 === 'IN';
 
         $stateExists = Rule::exists('states', 'id');
@@ -121,6 +181,7 @@ class CheckoutController extends Controller
         }
 
         return [
+            'country' => ['nullable', 'string', 'size:2', Rule::in(app(Region::class)->options()->pluck('iso2')->all())],
             'name' => 'required|string|max:255',
             'email' => 'required|email',
             'phone' => ['required', $isIndia ? 'regex:/^[6-9]\d{9}$/' : 'regex:/^[0-9+\-\s()]{6,20}$/'],
@@ -133,12 +194,13 @@ class CheckoutController extends Controller
         ];
     }
 
-    private function addressMessages(): array
+    private function addressMessages(?Request $request = null): array
     {
-        $country = app(Region::class)->current();
+        $country = $this->addressCountry($request);
         $isIndia = !$country || $country->iso2 === 'IN';
 
         return [
+            'country.in' => 'Please select an available country.',
             'email.required' => 'Please enter your email in the Contact section.',
             'email.email' => 'Please enter a valid email in the Contact section.',
             'phone.regex' => $isIndia ? 'Enter a valid 10 digit mobile number.' : 'Enter a valid phone number.',
@@ -151,18 +213,20 @@ class CheckoutController extends Controller
         ];
     }
 
-    private function countryName(): string
+    private function countryName(?Request $request = null): string
     {
-        return app(Region::class)->current()?->name ?? 'India';
+        return $this->addressCountry($request)?->name ?? 'India';
     }
+
 
     public function storeAddress(Request $request)
     {
         $customer = auth('customer')->user();
 
-        $v = $request->validate($this->addressRules($request), $this->addressMessages());
+        $v = $request->validate($this->addressRules($request), $this->addressMessages($request));
+        $country = $this->addressCountry($request);
 
-        DB::transaction(function () use ($customer, $v) {
+        DB::transaction(function () use ($customer, $v, $country) {
             // a new address becomes the default, because GST and shipping use the default address
             CustomerAddress::where('customer_id', $customer->id)->update(['is_default' => 0]);
 
@@ -173,7 +237,7 @@ class CheckoutController extends Controller
                 'phone' => $v['phone'],
                 'address_line_1' => $v['address_line_1'],
                 'address_line_2' => $v['address_line_2'] ?? null,
-                'country' => $this->countryName(),
+                'country' => $country?->name ?? 'India',
                 'state_id' => $v['state_id'],
                 'city_id' => $v['city_id'],
                 'pincode' => $v['pincode'],
@@ -181,6 +245,8 @@ class CheckoutController extends Controller
                 'is_default' => 1,
             ]);
         });
+
+        $this->rememberCountry($country);
 
         Cart::where('customer_id', $customer->id)->first()?->recalculateTotals();
 
@@ -193,15 +259,17 @@ class CheckoutController extends Controller
 
         $address = CustomerAddress::where('customer_id', $customer->id)->findOrFail($id);
 
-        $v = $request->validate($this->addressRules($request), $this->addressMessages());
+        $v = $request->validate($this->addressRules($request), $this->addressMessages($request));
+        $country = $this->addressCountry($request);
 
-        DB::transaction(function () use ($customer, $address, $v, $request) {
+        DB::transaction(function () use ($customer, $address, $v, $request, $country) {
             $address->update([
                 'name' => $v['name'],
                 'email' => $v['email'],
                 'phone' => $v['phone'],
                 'address_line_1' => $v['address_line_1'],
                 'address_line_2' => $v['address_line_2'] ?? null,
+                'country' => $country?->name ?? $address->country,
                 'state_id' => $v['state_id'],
                 'city_id' => $v['city_id'],
                 'pincode' => $v['pincode'],
@@ -214,7 +282,28 @@ class CheckoutController extends Controller
             }
         });
 
+        $this->rememberCountry($country);
+
         Cart::where('customer_id', $customer->id)->first()?->recalculateTotals();
+
+        return response()->json(['success' => true]);
+    }
+
+    public function guestAddress(Request $request)
+    {
+        if (auth('customer')->check()) {
+            return response()->json(['success' => false, 'message' => 'You are already signed in. Please refresh the page.'], 422);
+        }
+
+        $v = $request->validate($this->addressRules($request), $this->addressMessages($request));
+        $country = $this->addressCountry($request);
+
+        // session me country ka NAAM (guestAddressModel isi ko 'country' ki tarah padhta hai)
+        $v['country'] = $country?->name ?? 'India';
+
+        session(['guest_checkout_address' => $v]);
+
+        $this->rememberCountry($country);
 
         return response()->json(['success' => true]);
     }
@@ -371,17 +460,14 @@ class CheckoutController extends Controller
             ]);
         }
 
-        /* Foreign country: jab tak shipping calculate na ho sake, order nahi (warna shipping 0 lag jayegi) */
-        if ($country && !$country->is_default) {
-            $taxable = max(0, (float) $cart->items->sum('total') - (float) $cart->discount);
-            $ship = ShippingCalculator::forCart($cart, $taxable);
+        $taxable = max(0, (float) $cart->items->sum('total') - (float) $cart->discount);
+        $ship = ShippingCalculator::forCart($cart, $taxable);
 
-            if (empty($ship['known'])) {
-                return response()->json([
-                    'success' => false,
-                    'message' => "Shipping to {$country->name} is not available yet. Please contact us.",
-                ]);
-            }
+        if ($country && !$country->is_default && empty($ship['known'])) {
+            return response()->json([
+                'success' => false,
+                'message' => "Shipping to {$country->name} is not available yet. Please contact us.",
+            ]);
         }
 
         DB::beginTransaction();
@@ -414,6 +500,10 @@ class CheckoutController extends Controller
 
                 'shipping_charge' => $cart->shipping_charge,
                 ...$billing,
+                'shipping_method' => $ship['method'],
+                'shipping_method_name' => $ship['name'],
+                'shipping_min_days' => $ship['min_days'],
+                'shipping_max_days' => $ship['max_days'],
 
                 'gst_type' => $cart->gst_type,
 
@@ -749,19 +839,6 @@ class CheckoutController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function guestAddress(Request $request)
-    {
-        if (auth('customer')->check()) {
-            return response()->json(['success' => false, 'message' => 'You are already signed in. Please refresh the page.'], 422);
-        }
-
-        $v = $request->validate($this->addressRules($request), $this->addressMessages());
-
-        session(['guest_checkout_address' => $v]);
-
-        return response()->json(['success' => true]);
-    }
-
     // Unsaved CustomerAddress, only so the blade can read the same fields
     private function guestAddressModel(array $d): CustomerAddress
     {
@@ -814,6 +891,7 @@ class CheckoutController extends Controller
         ]);
 
         $summary = \App\Services\CartSummary::for($cart);
+        $ship = ShippingCalculator::forCart($cart);
 
         $states = State::when($country, fn($q) => $q->where('country_id', $country->id))
             ->orderBy('name')
@@ -823,7 +901,7 @@ class CheckoutController extends Controller
 
         return view(
             'front-pages.payment',
-            compact('cart', 'customer', 'address', 'guestAddress', 'states', 'summary', 'codEnabled', 'country')
+            compact('cart', 'customer', 'address', 'guestAddress', 'states', 'summary', 'codEnabled', 'country', 'ship')
         );
     }
 

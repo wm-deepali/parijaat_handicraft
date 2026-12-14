@@ -150,6 +150,7 @@ class CategoryController extends Controller
             'art_points.*.title' => 'nullable|string|max:100',
             'art_points.*.text' => 'nullable|string|max:300',
             'tax_class_id' => 'nullable|exists:tax_classes,id',
+            'shipping_class' => 'nullable|in:pcs,weight,dimension',
         ];
     }
 
@@ -212,6 +213,7 @@ class CategoryController extends Controller
 
             'parent_id' => $request->parent_id ?: null,
             'tax_class_id' => $request->tax_class_id ?: null,
+            'shipping_class' => $request->shipping_class ?: null,
 
             'is_popular' => $request->is_popular ?? 0,
             'is_featured' => $request->is_featured ?? 0,
@@ -297,6 +299,7 @@ class CategoryController extends Controller
 
             'parent_id' => $request->parent_id ?: null,
             'tax_class_id' => $request->tax_class_id ?: null,
+            'shipping_class' => $request->shipping_class ?: null,
 
             'is_popular' => $request->is_popular ?? 0,
             'is_featured' => $request->is_featured ?? 0,

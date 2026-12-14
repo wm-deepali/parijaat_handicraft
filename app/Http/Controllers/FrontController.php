@@ -35,6 +35,7 @@ use App\Models\GiftingOccasion;
 use Illuminate\Validation\Rule;
 use App\Models\CategoryAttribute;
 use App\Models\PartnerApplication;
+use App\Services\ShippingCalculator;
 use App\Models\NewsletterSubscriber;
 
 
@@ -892,9 +893,14 @@ class FrontController extends Controller
             ->all();
 
         $cur = $region->current();
-        $freeShipFrom = ($cur && !$cur->is_default)
-            ? 0.0
-            : (float) (ShippingSetting::first()?->free_delivery_threshold ?? 0);
+
+        // Free Standard Delivery ab sab countries ke liye ek hi amount (default currency)
+        $freeShipFrom = (float) (ShippingSetting::first()?->free_delivery_threshold ?? 0);
+
+        // pincode sirf India me; delivery options master se (Standard / Expedited)
+        $showPincode = !$cur || ShippingCalculator::isIndia($cur);
+        $deliveryMethods = ShippingCalculator::methods($cur);
+        $deliveryCountry = $cur?->name ?? 'India';
 
         $customer = auth('customer')->user();
 
@@ -923,7 +929,10 @@ class FrontController extends Controller
             'regionJs',
             'seoOverride',
             'viewItemScript',
-            'h1'
+            'h1',
+            'showPincode',
+            'deliveryMethods',
+            'deliveryCountry'
         ));
     }
 

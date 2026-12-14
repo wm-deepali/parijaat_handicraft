@@ -186,6 +186,7 @@
     'admin.notifications.index',
     'admin.security.*',
     'admin.countries.*',
+    'admin.shipping-rates.*',
     'admin.tax-classes.*'
 ) ? 'active' : '' }}">
             <a href="#"><i class="fa-solid fa-gear"></i> Settings</a>
@@ -201,6 +202,7 @@
                 </li>
                 <li><a href="{{ route('admin.admin-setting.index', ['tab' => 'tracking']) }}">Tracking & Pixels</a></li>
                 <li><a href="{{ route('admin.countries.index') }}">Countries & Currency</a></li>
+                <li><a href="{{ route('admin.shipping-rates.index') }}">Shipping Rates</a></li>
                 <li><a href="{{ route('admin.tax-classes.index') }}">Tax Classes</a></li>
                 <li><a href="{{ route('admin.notifications.index') }}">Notification Centre</a></li>
                 <li><a href="{{ route('admin.security.system-logs') }}">System Logs</a></li>

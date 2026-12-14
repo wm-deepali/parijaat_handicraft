@@ -12,6 +12,7 @@
         $money = fn($v) => $region->format($v);
         $isIndia = !$country || $country->iso2 === 'IN';
         $countryName = $country?->name ?? 'India';
+        $countryOptions = $region->options();
         $items = $cart->items->filter(fn($i) => $i->product)->values();
 
         $selectedId = $defaultAddress?->id ?? $addresses->first()?->id;
@@ -43,7 +44,6 @@
             ? $money($summary['shipping'])
             : ($summary['shipping_known'] ? 'Free' : 'Calculated at checkout');
 
-        $stdDate = now()->addWeekdays(7);
     @endphp
 
     <main>
@@ -183,16 +183,18 @@
                                                     <label for="a{{ $aId }}Phone">Phone number</label>
                                                 </div>
                                                 <div class="form-group s-4">
-                                                    <input type="text" id="a{{ $aId }}Pin" name="a{{ $aId }}_pin" data-f="pin"
-                                                        value="{{ $a->pincode }}" placeholder=" "
-                                                        inputmode="{{ $isIndia ? 'numeric' : 'text' }}"
-                                                        maxlength="{{ $isIndia ? 6 : 12 }}" autocomplete="postal-code" />
-                                                    <label
-                                                        for="a{{ $aId }}Pin">{{ $isIndia ? 'PIN code' : 'Postal code' }}</label>
+                                                    <select id="a{{ $aId }}Country" name="a{{ $aId }}_country"
+                                                        data-f="country">
+                                                        <option value="" hidden>Select Country</option>
+                                                        @foreach ($countryOptions as $rc)
+                                                            <option value="{{ $rc->iso2 }}" @selected($country && $country->id === $rc->id)>{{ $rc->name }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                    <label for="a{{ $aId }}Country">Country</label>
                                                 </div>
                                                 <div class="form-group s-4">
                                                     <select id="a{{ $aId }}State" name="a{{ $aId }}_state" data-f="state">
-                                                        <option value="" hidden></option>
+                                                        <option value="" hidden>Select State</option>
                                                         @foreach ($states as $st)
                                                             <option value="{{ $st->id }}" @selected((int) $a->state_id === (int) $st->id)>{{ $st->name }}</option>
                                                         @endforeach
@@ -201,7 +203,7 @@
                                                 </div>
                                                 <div class="form-group s-4">
                                                     <select id="a{{ $aId }}City" name="a{{ $aId }}_city" data-f="city">
-                                                        <option value="" hidden></option>
+                                                        <option value="" hidden>Select City</option>
                                                         @if ($a->city_id)
                                                             <option value="{{ $a->city_id }}" selected>{{ $a->city?->name }}
                                                             </option>
@@ -209,13 +211,21 @@
                                                     </select>
                                                     <label for="a{{ $aId }}City">City</label>
                                                 </div>
-                                                <div class="form-group s-5">
+                                                <div class="form-group s-4">
+                                                    <input type="text" id="a{{ $aId }}Pin" name="a{{ $aId }}_pin" data-f="pin"
+                                                        value="{{ $a->pincode }}" placeholder=" "
+                                                        inputmode="{{ $isIndia ? 'numeric' : 'text' }}"
+                                                        maxlength="{{ $isIndia ? 6 : 12 }}" autocomplete="postal-code" />
+                                                    <label
+                                                        for="a{{ $aId }}Pin">{{ $isIndia ? 'PIN code' : 'Postal code' }}</label>
+                                                </div>
+                                                <div class="form-group s-12">
                                                     <input type="text" id="a{{ $aId }}House" name="a{{ $aId }}_house"
                                                         data-f="house" value="{{ $a->address_line_1 }}" placeholder=" "
                                                         autocomplete="address-line1" />
                                                     <label for="a{{ $aId }}House">House / Flat no.</label>
                                                 </div>
-                                                <div class="form-group s-7">
+                                                <div class="form-group s-12">
                                                     <input type="text" id="a{{ $aId }}Street" name="a{{ $aId }}_street"
                                                         data-f="street" value="{{ $a->address_line_2 }}" placeholder=" "
                                                         autocomplete="address-line2" />
@@ -293,14 +303,17 @@
                                                 <label for="nPhone">Phone number</label>
                                             </div>
                                             <div class="form-group s-4">
-                                                <input type="text" id="nPin" name="new_pin" data-f="pin" placeholder=" "
-                                                    inputmode="{{ $isIndia ? 'numeric' : 'text' }}"
-                                                    maxlength="{{ $isIndia ? 6 : 12 }}" autocomplete="postal-code" />
-                                                <label for="nPin">{{ $isIndia ? 'PIN code' : 'Postal code' }}</label>
+                                                <select id="nCountry" name="new_country" data-f="country">
+                                                    <option value="" hidden>Select Country</option>
+                                                    @foreach ($countryOptions as $rc)
+                                                        <option value="{{ $rc->iso2 }}" @selected($country && $country->id === $rc->id)>{{ $rc->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                                <label for="nCountry">Country</label>
                                             </div>
                                             <div class="form-group s-4">
                                                 <select id="nState" name="new_state" data-f="state">
-                                                    <option value="" hidden></option>
+                                                    <option value="" hidden>Select State</option>
                                                     @foreach ($states as $st)
                                                         <option value="{{ $st->id }}">{{ $st->name }}</option>
                                                     @endforeach
@@ -309,16 +322,22 @@
                                             </div>
                                             <div class="form-group s-4">
                                                 <select id="nCity" name="new_city" data-f="city">
-                                                    <option value="" hidden></option>
+                                                    <option value="" hidden>Select City</option>
                                                 </select>
                                                 <label for="nCity">City</label>
                                             </div>
-                                            <div class="form-group s-5">
+                                            <div class="form-group s-4">
+                                                <input type="text" id="nPin" name="new_pin" data-f="pin" placeholder=" "
+                                                    inputmode="{{ $isIndia ? 'numeric' : 'text' }}"
+                                                    maxlength="{{ $isIndia ? 6 : 12 }}" autocomplete="postal-code" />
+                                                <label for="nPin">{{ $isIndia ? 'PIN code' : 'Postal code' }}</label>
+                                            </div>
+                                            <div class="form-group s-12">
                                                 <input type="text" id="nHouse" name="new_house" data-f="house"
                                                     placeholder=" " autocomplete="address-line1" />
                                                 <label for="nHouse">House / Flat no.</label>
                                             </div>
-                                            <div class="form-group s-7">
+                                            <div class="form-group s-12">
                                                 <input type="text" id="nStreet" name="new_street" data-f="street"
                                                     placeholder=" " autocomplete="address-line2" />
                                                 <label for="nStreet">Street / Area / Locality</label>
@@ -369,23 +388,37 @@
                             </div>
 
                             <div class="method-list" role="radiogroup" aria-label="Choose a delivery method">
-                                <label class="method">
-                                    <input type="radio" name="delivery" value="standard" checked />
-                                    <span class="method-body">
-                                        <span class="method-date" aria-hidden="true">
-                                            <small>{{ $stdDate->format('D') }}</small>
-                                            <b>{{ $stdDate->format('d') }}</b>
-                                            <em>{{ $stdDate->format('M') }}</em>
+                                @forelse ($shippingOptions as $opt)
+                                    @php
+                                        $d = now()->addWeekdays(max(1, $opt['max_days']));
+                                        $days = ($opt['min_days'] && $opt['min_days'] !== $opt['max_days'])
+                                            ? $opt['min_days'] . '-' . $opt['max_days']
+                                            : $opt['max_days'];
+                                        $optPrice = $opt['free'] ? 'Free'
+                                            : ($opt['known'] ? ($opt['charge'] > 0 ? $money($opt['charge']) : 'Free') : 'Calculated at checkout');
+                                    @endphp
+                                    <label class="method">
+                                        <input type="radio" name="delivery" value="{{ $opt['method'] }}"
+                                            @checked($shipSelected === $opt['method']) />
+                                        <span class="method-body">
+                                            <span class="method-date" aria-hidden="true">
+                                                <small>{{ $d->format('D') }}</small>
+                                                <b>{{ $d->format('d') }}</b>
+                                                <em>{{ $d->format('M') }}</em>
+                                            </span>
+                                            <span class="method-text">
+                                                <strong>{{ $opt['name'] }}</strong>
+                                                <small>{{ $days }} working days{{ filled($opt['note']) ? ' · ' . $opt['note'] : '' }}</small>
+                                                <span
+                                                    class="method-price {{ $optPrice === 'Free' ? 'is-free' : '' }}">{{ $optPrice }}</span>
+                                            </span>
+                                            <span class="radio-dot" aria-hidden="true"></span>
                                         </span>
-                                        <span class="method-text">
-                                            <strong>Standard Delivery</strong>
-                                            <small>10-15 working days · Tracked</small>
-                                            <span
-                                                class="method-price {{ $summary['shipping'] > 0 ? '' : 'is-free' }}">{{ $shipText }}</span>
-                                        </span>
-                                        <span class="radio-dot" aria-hidden="true"></span>
-                                    </span>
-                                </label>
+                                    </label>
+                                @empty
+                                    <p class="co-aside">Delivery to {{ $countryName }} is not available yet. Please contact us.
+                                    </p>
+                                @endforelse
                             </div>
                         </section>
 
@@ -476,7 +509,7 @@
                                 Continue to Payment
                                 <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
                             </a>
-                            
+
                             <p class="terms-note">
                                 By continuing, you agree to our <a href="#">Terms</a> and
                                 <a href="#">Privacy Policy</a>.
@@ -522,21 +555,30 @@
         $coJs = [
             'auth' => (bool) $customer,
             'cities' => route('state.cities', ':id'),
+            'states' => route('country.states', ':iso'),
             'addressStore' => route('address.store'),
             'addressUpdate' => route('address.update', ':id'),
             'changeDefault' => route('checkout.change-default-address'),
-            'guestAddress' => route('checkout.guest-address'),   // NEW
+            'guestAddress' => route('checkout.guest-address'),
             'ajaxLogin' => route('checkout.ajax-login'),
             'ajaxRegister' => route('checkout.ajax-register'),
             'trackStep' => route('checkout.track-step'),
             'payment' => route('payment'),
             'login' => route('user.login'),
+            'shippingMethod' => route('checkout.shipping-method'),
         ];
     @endphp
     <script>
         $(function () {
             var CO = @json($coJs);
             var ui = window.cartUI || {};
+
+            // delivery type change: save on the cart, then reload so every price on the page is in sync
+            $(document).on('change', 'input[name="delivery"]', function () {
+                send(CO.shippingMethod, 'POST', { method: this.value })
+                    .done(function () { window.location.reload(); })
+                    .fail(function (xhr) { notify('error', 'Delivery', errText(xhr)); });
+            });
 
             function notify(type, title, text) {
                 if (ui.notify) return ui.notify(type, title, text);
@@ -553,6 +595,9 @@
                     contentType: 'application/json', data: JSON.stringify(payload || {})
                 });
             }
+            function refreshSelect($s) {
+                if ($.fn.niceSelect) $s.niceSelect('update');   // agar site custom select plugin use karti ho
+            }
 
             // Enter dabane par poora page submit na ho
             $('#checkoutForm').on('submit', function (e) { e.preventDefault(); });
@@ -563,9 +608,63 @@
                 if (em) $('#cEmail').val(em);
             });
 
+            // ── country ke hisaab se phone prefix, phone/PIN length aur label ──
+            function applyCountry($f, iso) {
+                var india = iso === 'IN';
+
+                var $ph = $f.find('[data-f="phone"]'), $g = $ph.closest('.form-group');
+                $g.toggleClass('has-prefix', india);
+                $g.find('.prefix').remove();
+                if (india) $g.prepend('<span class="prefix">+91</span>');
+                $ph.attr({
+                    maxlength: india ? 10 : 20,
+                    inputmode: india ? 'numeric' : 'tel',
+                    autocomplete: india ? 'tel-national' : 'tel'
+                });
+
+                var $pin = $f.find('[data-f="pin"]');
+                $pin.attr({ maxlength: india ? 6 : 12, inputmode: india ? 'numeric' : 'text' });
+                $pin.closest('.form-group').find('label').text(india ? 'PIN code' : 'Postal code');
+            }
+
+            // ── states load (country badalne par) ──
+            function loadStates($f, iso) {
+                var $state = $f.find('[data-f="state"]'), $city = $f.find('[data-f="city"]');
+
+                $state.html('<option value="" hidden>Select State</option>');
+                $city.html('<option value="" hidden>Select City</option>');
+                refreshSelect($state); refreshSelect($city);
+
+                if (!iso) return;
+
+                $.getJSON(CO.states.replace(':iso', iso))
+                    .done(function (list) {
+                        if (!list.length) {
+                            notify('error', 'State', 'No states found for this country. Please contact us.');
+                            return;
+                        }
+
+                        var html = '<option value="" hidden>Select State</option>';
+                        $.each(list, function (_, s) {
+                            html += '<option value="' + s.id + '">' + $('<i>').text(s.name).html() + '</option>';
+                        });
+                        $state.html(html);
+                        refreshSelect($state);
+                    })
+                    .fail(function () {
+                        notify('error', 'State', 'Could not load states. Please try again.');
+                    });
+            }
+
+            $(document).on('change', '.addr-form [data-f="country"]', function () {
+                var $f = $(this).closest('.addr-form');
+                applyCountry($f, this.value);
+                loadStates($f, this.value);
+            });
+
             // ── cities load ──
             function loadCities($city, stateId, selected) {
-                $city.html('<option value="" hidden></option>');
+                $city.html('<option value="" hidden>Select City</option>');
                 if (!stateId) return;
 
                 return $.getJSON(CO.cities.replace(':id', stateId))
@@ -575,7 +674,7 @@
                             return;
                         }
 
-                        var html = '<option value="" hidden></option>';
+                        var html = '<option value="" hidden>Select City</option>';
                         $.each(list, function (_, c) {
                             html += '<option value="' + c.id + '"' + (String(c.id) === String(selected) ? ' selected' : '') + '>' +
                                 $('<i>').text(c.name).html() + '</option>';
@@ -583,7 +682,7 @@
                         $city.html(html);
 
                         if (selected) $city.val(String(selected));
-                        if ($.fn.niceSelect) $city.niceSelect('update');   // agar site custom select plugin use karti ho
+                        refreshSelect($city);
                     })
                     .fail(function () {
                         notify('error', 'City', 'Could not load cities. Please try again.');
@@ -612,6 +711,7 @@
                     name: $.trim($s.find('[data-f="name"]').val()),
                     email: $.trim($('#cEmail').val()),
                     phone: $.trim($s.find('[data-f="phone"]').val()),
+                    country: $s.find('[data-f="country"]').val() || null,
                     pincode: $.trim($s.find('[data-f="pin"]').val()),
                     state_id: $s.find('[data-f="state"]').val(),
                     city_id: $s.find('[data-f="city"]').val(),
@@ -635,6 +735,7 @@
             }
 
             // ── address save (edit) / save & deliver here (new) ──
+            // save hone par country cookie bhi us address ke country par set hoti hai, reload par header/prices usi ke aate hain
             $(document).on('click', '.js-save-address', function () {
                 var $b = $(this), $s = $b.closest('.addr-form'), id = $b.data('id');
 

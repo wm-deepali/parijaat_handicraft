@@ -35,6 +35,8 @@ class Cart extends Model
         'igst_amount',
 
         'grand_total',
+
+        'shipping_method',
     ];
 
     public function items()

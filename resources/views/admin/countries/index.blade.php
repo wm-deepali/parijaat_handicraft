@@ -335,11 +335,13 @@
                                                 value="{{ old("countries.$c->id.vat_rate", $c->vat_rate + 0) }}"></td>
                                         <td>
                                             @if ($c->is_default)
-                                                <span style="color:#8c9196;font-size:12px">Shipping Settings</span>
+                                                <a href="{{ route('admin.shipping-rates.index') }}"
+                                                    style="font-size:12px">Shipping Rates</a>
                                             @else
-                                                <input type="number" step="0.01" min="0" style="width:120px"
-                                                    name="countries[{{ $c->id }}][shipping_charge]" placeholder="not available"
-                                                    value="{{ old("countries.$c->id.shipping_charge", $c->shipping_charge !== null ? $c->shipping_charge + 0 : '') }}">
+                                                <a href="{{ route('admin.shipping-rates.index') }}"
+                                                    style="font-size:12px;{{ $c->shipping_rates_count ? 'color:#007a5e' : 'color:#b22222' }}">
+                                                    {{ $c->shipping_rates_count ? 'Rates set' : 'Not set' }}
+                                                </a>
                                             @endif
                                         </td>
                                         <td><input type="radio" class="js-def" name="default_country" value="{{ $c->id }}"

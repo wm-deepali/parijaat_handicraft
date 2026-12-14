@@ -75,7 +75,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with(array_diff_key($shared, $view->getData()));
         });
 
-        View::composer('layouts.app', function ($view) {
+        View::composer('*', function ($view) {
             $region = app(Region::class);
 
             $cartQuery = auth('customer')->check()

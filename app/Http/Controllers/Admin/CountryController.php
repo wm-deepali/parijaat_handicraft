@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Models\Country;
-use App\Models\Currency;
 use App\Models\Product;
+use App\Models\Currency;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Artisan;
 
 class CountryController extends Controller
 {
     public function index()
     {
-        $countries = Country::with('currency')
+        $countries = Country::with('currency')->withCount('shippingRates')
             ->orderByDesc('is_default')->orderByDesc('is_enabled')->orderBy('name')->get();
 
         $currencies = Currency::whereIn('code', $countries->where('is_enabled', true)->pluck('currency_code')->unique())
@@ -37,7 +37,6 @@ class CountryController extends Controller
             'countries.*.price_adjustment' => 'nullable|numeric|min:0|max:500',
             'countries.*.tax_handling' => 'nullable|in:india_gst,export,destination_vat',
             'countries.*.vat_rate' => 'nullable|numeric|min:0|max:100',
-            'countries.*.shipping_charge' => 'nullable|numeric|min:0',
             'currencies' => 'nullable|array',
             'currencies.*.symbol' => 'nullable|string|max:8',
             'currencies.*.usd_rate' => 'nullable|numeric|gt:0',
@@ -77,20 +76,13 @@ class CountryController extends Controller
             foreach ($rows as $id => $row) {
                 $isDefault = (int) $id === $defaultId;
 
-                $update = [
+                Country::whereKey($id)->update([
                     'is_enabled' => $isDefault || !empty($row['is_enabled']),   // default hamesha enabled
                     'is_default' => $isDefault,
                     'price_adjustment' => $row['price_adjustment'] ?? 0,
                     'tax_handling' => $row['tax_handling'],
                     'vat_rate' => $row['tax_handling'] === 'destination_vat' ? ($row['vat_rate'] ?? 0) : 0,
-                ];
-
-                // default country ki row me ye input hota hi nahi (wo Shipping Settings use karta hai)
-                if (array_key_exists('shipping_charge', $row)) {
-                    $update['shipping_charge'] = filled($row['shipping_charge']) ? $row['shipping_charge'] : null;
-                }
-
-                Country::whereKey($id)->update($update);
+                ]);
             }
 
             foreach ($data['currencies'] ?? [] as $code => $row) {
@@ -120,9 +112,9 @@ class CountryController extends Controller
             $warnings[] = 'Exchange rate missing for: ' . $missing->implode(', ') . '. Click "Update rates now" or enter it manually.';
         }
 
-        $noShip = Country::enabled()->where('is_default', false)->whereNull('shipping_charge')->pluck('name');
+        $noShip = Country::enabled()->where('is_default', false)->whereDoesntHave('shippingRates')->pluck('name');
         if ($noShip->isNotEmpty()) {
-            $warnings[] = 'Shipping charge not set for: ' . $noShip->implode(', ') . '. Customers there cannot place orders until it is set.';
+            $warnings[] = 'Shipping rate not set for: ' . $noShip->implode(', ') . '. Customers there cannot place orders until it is set on the Shipping Rates page.';
         }
 
         return back()->with('success', 'Country settings saved.')

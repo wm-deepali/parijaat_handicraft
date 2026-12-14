@@ -53,7 +53,9 @@ class Product extends Model
         'meta_description',
 
         'status',
-
+        'length',
+        'width',
+        'height'
     ];
 
     protected $casts = [

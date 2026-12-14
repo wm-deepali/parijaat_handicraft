@@ -40,6 +40,7 @@ class Category extends Model
         'added_by',
         'is_featured',
         'show_in_navbar',
+        'shipping_class'
     ];
 
     protected $casts = [

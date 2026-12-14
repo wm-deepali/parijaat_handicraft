@@ -9,12 +9,12 @@ use App\Models\Setting;
 use App\Models\Courier;
 use App\Models\TaxClass;
 use App\Models\SmtpSetting;
-use App\Models\ShippingSlab;
 use Illuminate\Http\Request;
 use App\Models\GoogleSetting;
 use App\Models\PaymentSetting;
 use App\Models\InvoiceSetting;
 use App\Models\ShippingSetting;
+use App\Models\ShippingMethod;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,6 +32,7 @@ class AdminSettingController extends Controller
         $google_setting = GoogleSetting::current();
         $invoice_setting = InvoiceSetting::first();
         $taxClasses = TaxClass::orderBy('name')->get();
+        $shippingMethods = ShippingMethod::orderBy('sort_order')->get();
         $activeTab = $request->tab ?? 'general';
 
         return view(
@@ -47,6 +48,7 @@ class AdminSettingController extends Controller
                 'google_setting',
                 'invoice_setting',
                 'taxClasses',
+                'shippingMethods',
             )
         );
     }
@@ -478,75 +480,56 @@ class AdminSettingController extends Controller
 
     public function shippingSettingStore(Request $request)
     {
-        $validated = $request->validate([
-            'shipping_type' => 'required|in:order_value,weight,pcs',
+        $v = $request->validate([
+            'default_class' => 'required|in:pcs,weight,dimension',
             'free_delivery_threshold' => 'nullable|numeric|min:0',
-
-            // Weight (grams)
+            'min_pcs' => 'nullable|integer|min:1',
             'min_weight' => 'nullable|integer|min:0',
             'weight_step' => 'nullable|in:100,200,250,500,1000',
-            'weight_local_charge' => 'nullable|numeric|min:0',
-            'weight_local_extra' => 'nullable|numeric|min:0',
-            'weight_state_charge' => 'nullable|numeric|min:0',
-            'weight_state_extra' => 'nullable|numeric|min:0',
-            'weight_inter_charge' => 'nullable|numeric|min:0',
-            'weight_inter_extra' => 'nullable|numeric|min:0',
+            'dim_divisor' => 'nullable|integer|min:1000|max:100000',
+            'dim_min_weight' => 'nullable|integer|min:0',
+            'dim_step' => 'nullable|in:100,200,250,500,1000',
 
-            // Pcs
-            'min_pcs' => 'nullable|integer|min:1',
-            'pcs_local_charge' => 'nullable|numeric|min:0',
-            'pcs_local_extra' => 'nullable|numeric|min:0',
-            'pcs_state_charge' => 'nullable|numeric|min:0',
-            'pcs_state_extra' => 'nullable|numeric|min:0',
-            'pcs_inter_charge' => 'nullable|numeric|min:0',
-            'pcs_inter_extra' => 'nullable|numeric|min:0',
-
-            // Order value slabs
-            'slabs' => 'nullable|array',
-            'slabs.*.min' => 'nullable|numeric|min:0',
-            'slabs.*.max' => 'nullable|numeric|min:0',
-            'slabs.*.local' => 'nullable|numeric|min:0',
-            'slabs.*.state' => 'nullable|numeric|min:0',
-            'slabs.*.inter' => 'nullable|numeric|min:0',
+            'methods' => 'required|array',
+            'methods.*.name' => 'required|string|max:60',
+            'methods.*.note' => 'nullable|string|max:120',
+            'methods.*.min_days' => 'required|integer|min:0|max:365',
+            'methods.*.max_days' => 'required|integer|min:0|max:365',
         ]);
 
-        $slabs = $validated['slabs'] ?? [];
-        unset($validated['slabs']);
-
-        // Non-nullable DB columns: empty input = 0 / default
-        foreach (['weight', 'pcs'] as $m) {
-            foreach (['local', 'state', 'inter'] as $z) {
-                $validated["{$m}_{$z}_charge"] = $validated["{$m}_{$z}_charge"] ?? 0;
-                $validated["{$m}_{$z}_extra"] = $validated["{$m}_{$z}_extra"] ?? 0;
-            }
-        }
-        $validated['weight_step'] = $validated['weight_step'] ?? 500;
-
-        // Slab sanity check: max must be greater than min
-        foreach ($slabs as $s) {
-            if (isset($s['min'], $s['max']) && $s['max'] !== '' && (float) $s['max'] < (float) $s['min']) {
-                return back()
-                    ->withInput()
-                    ->withErrors(['slabs' => 'Maximum order value cannot be less than minimum order value.']);
+        foreach ($v['methods'] as $m) {
+            if ((int) $m['max_days'] < (int) $m['min_days']) {
+                return back()->withInput()->withErrors(["Max days cannot be less than min days for {$m['name']}."]);
             }
         }
 
-        DB::transaction(function () use ($validated, $slabs) {
-            ShippingSetting::updateOrCreate(['id' => 1], $validated);
+        $methodIds = ShippingMethod::pluck('id')->map(fn($i) => (int) $i)->all();
 
-            ShippingSlab::query()->delete();   // was: ShippingSlab::truncate();
+        DB::transaction(function () use ($request, $v, $methodIds) {
+            ShippingSetting::updateOrCreate(['id' => 1], [
+                'default_class' => $v['default_class'],
+                'free_delivery_threshold' => $v['free_delivery_threshold'] ?? null,
+                'min_pcs' => $v['min_pcs'] ?? null,
+                'min_weight' => $v['min_weight'] ?? null,
+                'weight_step' => $v['weight_step'] ?? 500,
+                'dim_divisor' => $v['dim_divisor'] ?? 5000,
+                'dim_min_weight' => $v['dim_min_weight'] ?? null,
+                'dim_step' => $v['dim_step'] ?? 500,
+            ]);
 
-            foreach ($slabs as $s) {
-                if (!isset($s['min']) || $s['min'] === '') {
+            foreach ($v['methods'] as $id => $m) {
+                if (!in_array((int) $id, $methodIds, true)) {
                     continue;
                 }
 
-                ShippingSlab::create([
-                    'min_order_value' => $s['min'],
-                    'max_order_value' => ($s['max'] ?? '') !== '' ? $s['max'] : null,
-                    'local_charge' => $s['local'] ?? 0,
-                    'state_charge' => $s['state'] ?? 0,
-                    'inter_charge' => $s['inter'] ?? 0,
+                $isStandard = ShippingMethod::whereKey($id)->value('code') === ShippingMethod::STANDARD;
+
+                ShippingMethod::whereKey($id)->update([
+                    'name' => trim($m['name']),
+                    'note' => $m['note'] ?? null,
+                    'min_days' => $m['min_days'],
+                    'max_days' => $m['max_days'],
+                    'is_active' => $isStandard ? true : $request->boolean("methods.$id.is_active"),
                 ]);
             }
         });

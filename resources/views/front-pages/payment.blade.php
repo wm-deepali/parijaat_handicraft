@@ -11,7 +11,7 @@
         $region = app(\App\Support\Region::class);
         $money = fn($v) => $region->format($v);
         $items = $cart->items->filter(fn($i) => $i->product)->values();
-        $arrive = now()->addWeekdays(7);
+        $arrive = now()->addWeekdays(max(1, $ship['max_days'] ?: 7));
         $isIndia = !$country || $country->iso2 === 'IN';
 
         // price rows: same logic as the cart and checkout pages

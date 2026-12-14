@@ -28,18 +28,23 @@ class ShippingSetting extends Model
         'pcs_state_extra',
         'pcs_inter_charge',
         'pcs_inter_extra',
+
+        'default_class',
+        'dim_divisor',
+        'dim_min_weight',
+        'dim_step',
     ];
 
     protected $casts = [
         'free_delivery_threshold' => 'decimal:2',
-        'min_weight'              => 'integer',
-        'weight_step'             => 'integer',
-        'min_pcs'                 => 'integer',
+        'min_weight' => 'integer',
+        'weight_step' => 'integer',
+        'min_pcs' => 'integer',
     ];
 
     public const TYPE_ORDER_VALUE = 'order_value';
-    public const TYPE_WEIGHT      = 'weight';
-    public const TYPE_PCS         = 'pcs';
+    public const TYPE_WEIGHT = 'weight';
+    public const TYPE_PCS = 'pcs';
 
     /**
      * Single-row settings: always returns the one record (creates it if missing).
