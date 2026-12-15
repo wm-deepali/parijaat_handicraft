@@ -7,8 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 class HomeBanner extends Model
 {
     protected $fillable = [
-        'eyebrow', 'title', 'description', 'button_text', 'button_link',
-        'image', 'image_alt', 'sort_order', 'status',
+        'eyebrow',
+        'title',
+        'description',
+        'button_text',
+        'button_link',
+        'image',
+        'image_2',
+        'image_3',
+        'image_alt',
+        'sort_order',
+        'status',
     ];
 
     protected $casts = [

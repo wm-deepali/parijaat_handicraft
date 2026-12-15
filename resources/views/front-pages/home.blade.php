@@ -27,28 +27,23 @@
                                         @endif
                                     </div>
                                 </div>
+<div class="slide-media">
+    @php
+        $slideImgs = collect([$banner->image, $banner->image_2, $banner->image_3])
+            ->filter()
+            ->map(fn ($p) => asset('storage/' . ltrim($p, '/')));
+        $slideAlt = $banner->image_alt ?: $banner->title;
+    @endphp
 
-                                <div class="slide-media">
-                                    {{-- OLD DYNAMIC IMAGE (commented, backend will handle)
-                                    <figure class="slide-img">
-                                        <img src="{{ $banner->image_url }}" alt="{{ $banner->image_alt ?: $banner->title }}"
-                                            @if(!$loop->first) loading="lazy" @endif />
-                                    </figure>
-                                    --}}
-
-                                    {{-- STATIC IMAGES (temporary) --}}
-                                    <figure class="slide-img">
-                                        <img src="{{ asset('assets/images/home/grid1.png') }}"
-                                            alt="Brass candle stand, urli bowl and peacock"
-                                            @if(!$loop->first) loading="lazy" @endif />
-                                        <img src="{{ asset('assets/images/home/grid2.png') }}"
-                                            alt="Copper jug, tumblers and plate"
-                                            @if(!$loop->first) loading="lazy" @endif />
-                                        <img src="{{ asset('assets/images/home/grid3.png') }}"
-                                            alt="Brass elephant, diya and box"
-                                            @if(!$loop->first) loading="lazy" @endif />
-                                    </figure>
-                                </div>
+    @if($slideImgs->isNotEmpty())
+        <figure class="slide-img">
+            @foreach($slideImgs as $url)
+                <img src="{{ $url }}" alt="{{ $slideAlt }} {{ $loop->iteration }}"
+                    @if(!$loop->parent->first) loading="lazy" @endif />
+            @endforeach
+        </figure>
+    @endif
+</div>
                             </div>
                         @endforeach
                     </div>

@@ -218,10 +218,32 @@ class CheckoutController extends Controller
         return $this->addressCountry($request)?->name ?? 'India';
     }
 
+    /**
+     * Some callers (payment page, saved guest address) post the country NAME ("India")
+     * but the validation rules expect the ISO2 code ("IN"). Convert the name to its code;
+     * an unknown name becomes null so the header country is used instead.
+     */
+    private function normalizeCountryInput(Request $request): void
+    {
+        $value = trim((string) $request->input('country'));
+
+        if ($value === '' || strlen($value) === 2) {
+            return;
+        }
+
+        $match = app(Region::class)->options()->first(
+            fn($c) => strcasecmp($c->name, $value) === 0
+        );
+
+        $request->merge(['country' => $match?->iso2]);
+    }
+
 
     public function storeAddress(Request $request)
     {
         $customer = auth('customer')->user();
+
+        $this->normalizeCountryInput($request);
 
         $v = $request->validate($this->addressRules($request), $this->addressMessages($request));
         $country = $this->addressCountry($request);
@@ -259,6 +281,8 @@ class CheckoutController extends Controller
 
         $address = CustomerAddress::where('customer_id', $customer->id)->findOrFail($id);
 
+        $this->normalizeCountryInput($request);
+
         $v = $request->validate($this->addressRules($request), $this->addressMessages($request));
         $country = $this->addressCountry($request);
 
@@ -294,6 +318,8 @@ class CheckoutController extends Controller
         if (auth('customer')->check()) {
             return response()->json(['success' => false, 'message' => 'You are already signed in. Please refresh the page.'], 422);
         }
+
+        $this->normalizeCountryInput($request);
 
         $v = $request->validate($this->addressRules($request), $this->addressMessages($request));
         $country = $this->addressCountry($request);
@@ -342,6 +368,9 @@ class CheckoutController extends Controller
         $customer = auth('customer')->user();
         $region = app(Region::class);
         $country = $region->current();
+
+        // payment page posts the country NAME; validation wants the ISO2 code
+        $this->normalizeCountryInput($request);
 
         $request->validate([
             'payment_method' => 'required|in:cod,cashfree',
@@ -392,7 +421,7 @@ class CheckoutController extends Controller
         /* Create Address If Not Exists */
         if (!$address) {
 
-            $request->validate($this->addressRules($request), $this->addressMessages());
+            $request->validate($this->addressRules($request), $this->addressMessages($request));
 
             CustomerAddress::where('customer_id', $customer->id)
                 ->update(['is_default' => 0]);
@@ -404,7 +433,7 @@ class CheckoutController extends Controller
                 'phone' => $request->phone,
                 'address_line_1' => $request->address_line_1,
                 'address_line_2' => $request->address_line_2,
-                'country' => $this->countryName(),
+                'country' => $this->countryName($request),
                 'state_id' => $request->state_id,
                 'city_id' => $request->city_id,
                 'pincode' => $request->pincode,

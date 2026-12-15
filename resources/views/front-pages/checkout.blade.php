@@ -548,7 +548,9 @@
 
 @push('scripts')
     @if (!empty($beginCheckoutScript))
-        {!! $beginCheckoutScript !!}
+        <script>
+            {!! $beginCheckoutScript !!}
+        </script>
     @endif
 
     @php

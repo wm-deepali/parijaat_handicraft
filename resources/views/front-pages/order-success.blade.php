@@ -64,8 +64,8 @@
                                         $small .= ($small !== '' && $addonNames !== '' ? ' · ' : '') . $addonNames;
                                     @endphp
                                     <li>
-                                        <img class="thumb" src="{{ asset($img) }}" alt="{{ $item->product_name }}"
-                                            width="60" height="60" loading="lazy" />
+                                        <img class="thumb" src="{{ asset($img) }}" alt="{{ $item->product_name }}" width="60"
+                                            height="60" loading="lazy" />
                                         <div class="info">
                                             <h4>{{ $item->product_name }}</h4>
                                             <p>{{ $small !== '' ? $small . ' · ' : '' }}Qty {{ $item->quantity }}</p>
@@ -115,6 +115,8 @@
 
 @push('scripts')
     @if (!empty($purchaseScript))
-        {!! $purchaseScript !!}
+        <script>
+            {!! $purchaseScript !!}
+        </script>
     @endif
 @endpush

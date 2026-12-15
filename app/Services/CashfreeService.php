@@ -73,6 +73,11 @@ class CashfreeService
     {
         [$currency, $amount] = $this->expectedCharge($order);
 
+        // Cashfree minimum is 1.00 (total_inr = 0 would otherwise slip through as "0")
+        if ($amount < 1) {
+            throw new \RuntimeException("Order amount ({$amount} {$currency}) is below the Cashfree minimum of 1.00.");
+        }
+
         $phone = substr(preg_replace('/\D+/', '', (string) $order->customer_phone), -10);
         if (strlen($phone) < 10) {
             $phone = '9999999999';
@@ -105,6 +110,10 @@ class CashfreeService
         if ($meta) {
             $payload['order_meta'] = $meta;
         }
+
+        // Some hosts run with serialize_precision=17, which turns 8331.65 into 8331.6499999999996
+        // in the JSON body and makes Cashfree reject it (order_amount_invalid).
+        ini_set('serialize_precision', '-1');
 
         $res = $this->client()->post($this->baseUrl() . '/orders', $payload);
 
