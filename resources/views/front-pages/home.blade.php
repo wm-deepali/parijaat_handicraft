@@ -4,7 +4,7 @@
 
     <main>
 
-        @if($banners->isNotEmpty())
+       @if($banners->isNotEmpty())
             <section class="home-banner">
                 <div class="swiper singleSlider">
                     <div class="swiper-wrapper">
@@ -27,10 +27,28 @@
                                         @endif
                                     </div>
                                 </div>
-                                <figure class="slide-img">
-                                    <img src="{{ $banner->image_url }}" alt="{{ $banner->image_alt ?: $banner->title }}"
-                                        @if(!$loop->first) loading="lazy" @endif />
-                                </figure>
+
+                                <div class="slide-media">
+                                    {{-- OLD DYNAMIC IMAGE (commented, backend will handle)
+                                    <figure class="slide-img">
+                                        <img src="{{ $banner->image_url }}" alt="{{ $banner->image_alt ?: $banner->title }}"
+                                            @if(!$loop->first) loading="lazy" @endif />
+                                    </figure>
+                                    --}}
+
+                                    {{-- STATIC IMAGES (temporary) --}}
+                                    <figure class="slide-img">
+                                        <img src="{{ asset('assets/images/home/grid1.png') }}"
+                                            alt="Brass candle stand, urli bowl and peacock"
+                                            @if(!$loop->first) loading="lazy" @endif />
+                                        <img src="{{ asset('assets/images/home/grid2.png') }}"
+                                            alt="Copper jug, tumblers and plate"
+                                            @if(!$loop->first) loading="lazy" @endif />
+                                        <img src="{{ asset('assets/images/home/grid3.png') }}"
+                                            alt="Brass elephant, diya and box"
+                                            @if(!$loop->first) loading="lazy" @endif />
+                                    </figure>
+                                </div>
                             </div>
                         @endforeach
                     </div>

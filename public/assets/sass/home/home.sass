@@ -1,26 +1,28 @@
 @import '../_var'
 
+// sirf bade desktop (1281px+) par header ke hisaab se offset
+$heroOffset: 40px
+
 .home-banner
   position: relative
   background: var(--white)
   margin-top: calc(var(--headerheight) + 45px)
-  height: calc(100vh - var(--headerheight))
-  @include media(1280)
-    height: auto
+  height: auto
   @include media(991)
     margin-top: calc(var(--headerheight) + 20px)
-    height: auto
   @include media(540)
-    margin-top: var(--headerheight)
+    margin-top: calc(var(--headerheight) + 12px)
   .singleSlider
     position: relative
     width: 100%
-    height: calc(100vh - var(--headerheight))
-    max-height: 820px
+    height: calc(100vh - var(--headerheight) - 40px)
+    min-height: 560px
+    max-height: 700px
     overflow: hidden
     background: var(--white)
     @include media(1280)
       height: auto
+      min-height: 0
       max-height: none
     @include media(991)
       height: auto
@@ -33,15 +35,17 @@
         height: auto
     .swiper-slide
       position: relative
+      box-sizing: border-box
       display: flex
       align-items: stretch
       height: 100%
+      padding-top: $heroOffset
       overflow: hidden
       @include media(1280)
         height: auto
+        padding-top: 0
       @include media(991)
         flex-direction: column
-        height: auto
       .slide-content
         position: relative
         z-index: 2
@@ -54,17 +58,17 @@
           flex-basis: 40%
           padding: 0 32px 0 56px
         @include media(1024)
-          flex-basis: 40%
-          padding: 0 24px 0 32px
+          flex-basis: 42%
+          padding: 0 20px 0 32px
         @include media(991)
           order: 2
           flex: none
-          padding: 32px 32px 64px
+          padding: 20px 32px 36px
         @include media(768)
-          padding: 28px 24px 48px
+          padding: 16px 24px 30px
           text-align: center
         @include media(540)
-          padding: 20px 20px 36px
+          padding: 14px 16px 24px
       .content-inner
         width: 100%
         max-width: 500px
@@ -84,9 +88,10 @@
         text-transform: uppercase
         letter-spacing: 0.02em
         @include media(1280)
-          font-size: 16px
+          font-size: 15px
         @include media(1024)
-          font-size: 14px
+          margin-bottom: 6px
+          font-size: 13px
         @include media(991)
           font-size: 14px
         @include media(768)
@@ -95,45 +100,46 @@
           font-size: 12px
           letter-spacing: 0.08em
       .hero-title
-        margin: 0 0 22px
+        margin: 0 0 20px
         color: var(--black)
         font-size: 40px
         line-height: 1.15
         @include media(1280)
-          margin-bottom: 18px
-          font-size: 40px
-        @include media(1024)
           margin-bottom: 16px
-          font-size: 32px
-        @include media(991)
-          margin-bottom: 18px
           font-size: 36px
-        @include media(768)
-          font-size: 34px
-        @include media(540)
-          margin-bottom: 14px
+        @include media(1024)
+          margin-bottom: 12px
           font-size: 28px
+        @include media(991)
+          margin-bottom: 12px
+          font-size: 32px
+        @include media(768)
+          font-size: 28px
+        @include media(540)
+          margin-bottom: 10px
+          font-size: 24px
       .hero-desc
         max-width: 470px
-        margin: 0 0 40px
+        margin: 0 0 32px
         color: var(--text)
         font-family: $Poppins
         font-size: 16px
         @include media(1280)
-          margin-bottom: 28px
-          font-size: 15px
-        @include media(1024)
           margin-bottom: 22px
+          font-size: 14px
+        @include media(1024)
+          margin-bottom: 18px
           font-size: 13px
+          line-height: 1.6
         @include media(991)
           max-width: 100%
-          margin-bottom: 28px
+          margin-bottom: 18px
           font-size: 14px
         @include media(768)
-          margin-bottom: 28px
+          margin-bottom: 16px
           line-height: 1.7
         @include media(540)
-          margin-bottom: 24px
+          margin-bottom: 16px
           font-size: 13px
       .hero-btns
         display: flex
@@ -149,9 +155,9 @@
         display: inline-flex
         align-items: center
         justify-content: center
-        min-width: 226px
-        height: 62px
-        padding: 0 40px
+        min-width: 210px
+        height: 56px
+        padding: 0 36px
         border: 1px solid var(--black)
         border-radius: 8px
         background: var(--black)
@@ -162,60 +168,107 @@
         white-space: nowrap
         transition: all 0.3s ease
         @include media(1280)
-          min-width: 200px
-          height: 56px
-          font-size: 15px
+          min-width: 180px
+          height: 48px
+          padding: 0 28px
+          font-size: 14px
         @include media(1024)
           min-width: 0
-          height: 46px
-          padding: 0 26px
+          height: 42px
+          padding: 0 22px
           font-size: 13px
         @include media(991)
-          height: 52px
-          padding: 0 32px
+          height: 46px
+          padding: 0 28px
           font-size: 14px
         @include media(768)
-          height: 50px
-          padding: 0 28px
+          height: 44px
+          padding: 0 24px
         @include media(540)
           width: 100%
-          height: 50px
+          height: 44px
           font-size: 13px
         &:hover
           border-color: var(--primary)
           background: var(--primary)
           color: var(--white)
-      .slide-img
-        position: relative
+
+      // ===== CONTAINER: top aur bottom padding barabar =====
+      .slide-media
+        box-sizing: border-box
+        display: flex
+        align-items: stretch
         flex: 1
         min-width: 0
-        margin: 0
-        overflow: hidden
+        padding: 40px 90px 40px 24px
+        background: var(--white)
         @include media(1280)
-          display: flex
+          height: 420px
+          padding: 24px 56px 24px 16px
+        @include media(1024)
+          height: 380px
+          padding: 20px 32px 20px 12px
         @include media(991)
           order: 1
           flex: none
+          justify-content: center
+          height: auto
+          padding: 16px 24px 0
+        @include media(540)
+          padding: 12px 16px 0
+
+      // ===== GRID: 1 big image (left) + 2 stacked (right) =====
+      .slide-img
+        flex: 1
+        min-width: 0
+        margin: 0
+        display: grid
+        grid-template-columns: 1.7fr 1fr
+        grid-template-rows: repeat(2, minmax(0, 1fr))
+        gap: 16px
+        @include media(1280)
+          gap: 12px
+        @include media(1024)
+          gap: 10px
+        @include media(991)
+          flex: none
+          width: 100%
+          max-width: 560px
+          height: auto
+          aspect-ratio: 16 / 11
+          grid-template-columns: 2fr 1fr
+          gap: 8px
+        @include media(540)
+          gap: 6px
         img
-          position: absolute
-          inset: 0
           display: block
           width: 100%
           height: 100%
-          object-fit: contain
+          min-height: 0
+          object-fit: cover
           object-position: center
-          transform: scale(1.06)
-          transition: transform 7s ease
+          border-radius: 16px
+          opacity: 0
+          transform: translateY(24px) scale(1.03)
+          transition: opacity 0.8s ease, transform 0.8s ease
           @include media(1280)
-            position: relative
-            inset: auto
-            height: auto
+            border-radius: 14px
           @include media(991)
-            width: 100%
-            height: auto
+            border-radius: 10px
+          @include media(540)
+            border-radius: 8px
+          &:nth-child(1)
+            grid-row: 1 / span 2
+            grid-column: 1
+
       &.swiper-slide-active
         .slide-img img
-          transform: scale(1)
+          opacity: 1
+          transform: translateY(0) scale(1)
+          &:nth-child(2)
+            transition-delay: 0.15s
+          &:nth-child(3)
+            transition-delay: 0.3s
         .content-inner > *
           opacity: 1
           transform: translateY(0)
@@ -225,17 +278,18 @@
             transition-delay: 0.24s
           &:nth-child(4)
             transition-delay: 0.36s
+
     .singleSlider-prev,
     .singleSlider-next
       position: absolute
-      top: 50%
+      top: calc(50% + #{$heroOffset / 2})
       z-index: 5
       display: flex
       align-items: center
       justify-content: center
-      width: 62px
-      height: 62px
-      margin-top: -31px
+      width: 56px
+      height: 56px
+      margin-top: -28px
       padding: 0
       border: 1px solid var(--border)
       border-radius: 50%
@@ -248,53 +302,26 @@
       visibility: hidden
       transition: opacity 0.35s ease, visibility 0.35s ease, transform 0.35s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease
       @include media(1280)
-        width: 54px
-        height: 54px
-        margin-top: -27px
+        top: 50%
+        width: 46px
+        height: 46px
+        margin-top: -23px
+      // tablet landscape + tablet + mobile: arrows hidden, swipe chalega
       @include media(1024)
-        width: 48px
-        height: 48px
-        margin-top: -24px
-        font-size: 13px
-      @include media(991)
-        top: 26vw
-        width: 44px
-        height: 44px
-        margin-top: -22px
-        font-size: 12px
-      @include media(768)
-        top: 26vw
-      @include media(540)
-        top: 26vw
-        width: 38px
-        height: 38px
-        margin-top: -19px
-        font-size: 11px
+        display: none
       &:focus-visible
         outline: 2px solid var(--primary)
         outline-offset: 3px
     .singleSlider-prev
-      left: calc(33.3333% + 24px)
+      left: calc(33.3333% - 28px)
       transform: translateX(-14px)
       @include media(1280)
-        left: calc(40% + 16px)
-      @include media(1024)
-        left: calc(40% + 12px)
-      @include media(991)
-        left: 14px
-      @include media(768)
-        display: none
-        left: 10px
+        left: calc(40% - 23px)
     .singleSlider-next
       right: 24px
       transform: translateX(14px)
-      @include media(1024)
-        right: 16px
-      @include media(991)
+      @include media(1280)
         right: 14px
-      @include media(768)
-        display: none
-        right: 10px
     &:hover
       .singleSlider-prev,
       .singleSlider-next
