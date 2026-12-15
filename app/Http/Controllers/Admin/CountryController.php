@@ -40,6 +40,7 @@ class CountryController extends Controller
             'currencies' => 'nullable|array',
             'currencies.*.symbol' => 'nullable|string|max:8',
             'currencies.*.usd_rate' => 'nullable|numeric|gt:0',
+            'countries.*.cod_enabled' => 'nullable|boolean',
         ]);
 
         $defaultId = (int) $data['default_country'];
@@ -59,6 +60,10 @@ class CountryController extends Controller
             }
             if (!array_key_exists('vat_rate', $row)) {
                 $row['vat_rate'] = $db->vat_rate;
+            }
+
+            if (!array_key_exists('cod_enabled', $row)) {
+                $row['cod_enabled'] = $db->cod_enabled;
             }
 
             if (!$row['tax_handling']) {
@@ -82,6 +87,7 @@ class CountryController extends Controller
                     'price_adjustment' => $row['price_adjustment'] ?? 0,
                     'tax_handling' => $row['tax_handling'],
                     'vat_rate' => $row['tax_handling'] === 'destination_vat' ? ($row['vat_rate'] ?? 0) : 0,
+                    'cod_enabled' => !empty($row['cod_enabled']),
                 ]);
             }
 

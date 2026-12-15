@@ -115,7 +115,7 @@
                                         <span class="pm-icon"><i class="fa-solid fa-dollar-sign" aria-hidden="true"></i></span>
                                         <span class="pm-text">
                                             <strong>Cash on Delivery</strong>
-                                            <small>India only · Pay when it arrives</small>
+                                            <small>Pay when it arrives</small>
                                         </span>
                                         <span class="radio-dot" aria-hidden="true"></span>
                                         <span class="pm-badge">Pay at the door</span>
@@ -135,8 +135,8 @@
                             @if ($codEnabled)
                                 <p class="pm-info pm-cod">
                                     <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-                                    <span>Cash on Delivery is available for PIN {{ $address->pincode }}. Please keep
-                                        the exact amount ready for our delivery partner.</span>
+                                    <span>Cash on Delivery is available for {{ $address->pincode }}. Please keep the exact
+                                        amount ready for our delivery partner.</span>
                                 </p>
                             @endif
                         </div>

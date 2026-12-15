@@ -36,12 +36,16 @@ class CheckoutController extends Controller
     }
 
     /** COD sirf tab jab admin ne enable kiya ho AUR customer default country me ho. */
+    /** COD tab jab global switch on ho AUR selected country me COD enabled ho. */
     private function codAllowed(): bool
     {
-        $country = app(Region::class)->current();
+        if (!optional(Setting::first())->cod_enabled) {
+            return false;                       // master switch off
+        }
 
-        return (bool) optional(Setting::first())->cod_enabled;
-        // && (!$country || $country->is_default);
+        $country = app(Region::class)->current() ?? Country::default();
+
+        return (bool) $country?->allowsCod();
     }
 
     public function checkout()
@@ -376,7 +380,7 @@ class CheckoutController extends Controller
             'payment_method' => 'required|in:cod,cashfree',
         ]);
 
-        // COD sirf tab jab admin ne enable kiya ho aur default country ho (blade check bypass ho sakta hai)
+        // admin ne enable kiya ho aur country me COD on ho
         if ($request->payment_method === 'cod' && !$this->codAllowed()) {
             return response()->json([
                 'success' => false,

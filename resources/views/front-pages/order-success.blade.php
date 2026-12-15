@@ -59,16 +59,16 @@
                                         $p = $item->product;
                                         $img = $item->display_image ?? ($p?->images?->first()?->image ?? 'assets/images/logo.png');
 
-                                        $small = collect($item->selected_attributes ?? [])->pluck('value')->filter()->implode(' 路 ');
+                                        $small = collect($item->selected_attributes ?? [])->pluck('value')->filter()->implode(' · ');
                                         $addonNames = $item->addons->pluck('detail')->filter()->implode(', ');
-                                        $small .= ($small !== '' && $addonNames !== '' ? ' 路 ' : '') . $addonNames;
+                                        $small .= ($small !== '' && $addonNames !== '' ? ' · ' : '') . $addonNames;
                                     @endphp
                                     <li>
                                         <img class="thumb" src="{{ asset($img) }}" alt="{{ $item->product_name }}" width="60"
                                             height="60" loading="lazy" />
                                         <div class="info">
                                             <h4>{{ $item->product_name }}</h4>
-                                            <p>{{ $small !== '' ? $small . ' 路 ' : '' }}Qty {{ $item->quantity }}</p>
+                                            <p>{{ $small !== '' ? $small . ' · ' : '' }}Qty {{ $item->quantity }}</p>
                                         </div>
                                         <span class="price">{{ $money($item->total) }}</span>
                                     </li>
@@ -83,7 +83,7 @@
                                 @if ($order->discount > 0)
                                     <li>
                                         <span>Coupon{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</span>
-                                        <strong class="is-green">鈭抺{ $money($order->discount) }}</strong>
+                                        <strong class="is-green">−{{ $money($order->discount) }}</strong>
                                     </li>
                                 @endif
                                 @if ($order->tax_amount > 0)

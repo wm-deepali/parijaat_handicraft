@@ -279,6 +279,8 @@
                         and auto-update
                         skips it. Clear the box and save to go back to Auto. The list shows only currencies of enabled
                         countries.
+                        <b>COD</b>: Cash on Delivery sirf unhi countries me dikhega jahan ye tick hai (default: sirf
+                        India).
                     </div>
                 </div>
 
@@ -299,6 +301,7 @@
                                     <th>Country</th>
                                     <th>Currency</th>
                                     <th>Enabled</th>
+                                    <th>COD</th>
                                     <th>Extra %</th>
                                     <th>Tax Handling</th>
                                     <th>VAT %</th>
@@ -318,6 +321,12 @@
                                             <input type="hidden" name="countries[{{ $c->id }}][is_enabled]" value="0">
                                             <input type="checkbox" class="js-en" name="countries[{{ $c->id }}][is_enabled]"
                                                 value="1" @checked(old("countries.$c->id.is_enabled", $c->is_enabled))>
+                                        </td>
+                                        <td>
+                                            <input type="hidden" name="countries[{{ $c->id }}][cod_enabled]" value="0">
+                                            <input type="checkbox" class="js-cod"
+                                                name="countries[{{ $c->id }}][cod_enabled]" value="1"
+                                                @checked(old("countries.$c->id.cod_enabled", $c->cod_enabled))>
                                         </td>
                                         <td><input type="number" step="0.01" min="0" max="500"
                                                 name="countries[{{ $c->id }}][price_adjustment]"
@@ -376,8 +385,10 @@
     var PRODUCT_COUNT = {{ (int) $productCount }};
 
     function syncRow($tr) {
-        $tr.toggleClass('is-off', !$tr.find('.js-en').prop('checked'));
+        var enabled = $tr.find('.js-en').prop('checked');
+        $tr.toggleClass('is-off', !enabled);
         $tr.find('.js-vat').prop('disabled', $tr.find('.js-tax').val() !== 'destination_vat');
+        $tr.find('.js-cod').prop('disabled', !enabled);
     }
 
     $('#ccTable tbody tr').each(function () { syncRow($(this)); });

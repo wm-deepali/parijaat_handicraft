@@ -15,9 +15,19 @@ class Country extends Model
         'price_adjustment',
         'tax_handling',
         'vat_rate',
+        'cod_enabled',
     ];
 
-    protected $casts = ['is_enabled' => 'boolean', 'is_default' => 'boolean'];
+    protected $casts = [
+        'is_enabled' => 'boolean',
+        'is_default' => 'boolean',
+        'cod_enabled' => 'boolean',
+    ];
+
+    public function allowsCod(): bool
+    {
+        return $this->is_enabled && $this->cod_enabled;
+    }
 
     public function currency()
     {
