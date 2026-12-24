@@ -48,6 +48,7 @@ class Product extends Model
         'min_qty',
 
         'delivery_time',
+        'capacity',
 
         'meta_title',
         'meta_description',
@@ -55,7 +56,8 @@ class Product extends Model
         'status',
         'length',
         'width',
-        'height'
+        'height',
+        'weight'
     ];
 
     protected $casts = [
@@ -122,6 +124,7 @@ class Product extends Model
             'old' => $this->mrp > $this->price ? app(Region::class)->format($this->mrp) : null,
             'off' => $this->discount_percent,
             'badge' => null,                           // decide badge rule later (New / Bestseller / collection)
+            'capacity' => $this->capacity,
         ];
     }
 

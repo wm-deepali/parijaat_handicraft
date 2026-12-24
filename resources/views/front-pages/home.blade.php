@@ -532,6 +532,309 @@
                 </div>
             </section>
         @endif
+        
+        
+             <section class="comman-products">
+        <div class="container">
+          <div class="heading">
+            <small class="eyebrow">Pooja Essentials</small>
+            <h3>Made for Your Daily Rituals.</h3>
+            <p>
+              Handcrafted brass diyas, lamps and incense burners for daily
+              pooja, festive evenings and thoughtful gifting.
+            </p>
+          </div>
+
+          <div class="swiper-wrap">
+            <div
+              class="swiper fourSlider"
+              data-mob="2"
+              data-sm="3"
+              data-lg="4"
+              data-xl="5"
+            >
+              <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                  <article class="prod_cart">
+                    <div class="prod-img">
+                      <a href="javascript:void(0)" class="prod-link">
+                        <img
+                          src="{{ asset('assets/images/home/cat4.png') }}"
+                          alt="Handmade Brass Oil Lamp"
+                          loading="lazy"
+                        />
+                      </a>
+                      <span class="prod-badge">Bestseller</span>
+                      <button
+                        type="button"
+                        class="wish-btn"
+                        aria-label="Add to wishlist"
+                      >
+                        <i class="fa-regular fa-heart"></i>
+                      </button>
+                    </div>
+                    <div class="prod-info">
+                      <h4 class="prod-brand">Parijaat Handicraft</h4>
+                      <p class="prod-name">
+                        <a href="javascript:void(0)">Handmade Brass Oil Lamp</a>
+                      </p>
+                      <div class="prod-price">
+                        <span class="price-now">$229</span>
+                        <span class="price-old">$279</span>
+                        <span class="price-off">(18% OFF)</span>
+                      </div>
+                      <div class="prod-btns">
+                        <button
+                          type="button"
+                          class="btn btn-outline-black"
+                          data-id="SKU-P1"
+                          data-name="Handmade Brass Oil Lamp"
+                          data-toast-title="Added to Cart"
+                          data-toast-text="Handmade Brass Oil Lamp has been added to your cart."
+                          data-toast-type="success"
+                        >
+                          Add to Cart
+                        </button>
+                        <a href="javascript:void(0)" class="btn btn-primary"
+                          >Buy Now</a
+                        >
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="swiper-slide">
+                  <article class="prod_cart">
+                    <div class="prod-img">
+                      <a href="javascript:void(0)" class="prod-link">
+                        <img
+                          src="{{ asset('assets/images/home/cat4.png') }}"
+                          alt="Brass Lotus Kuber Diya"
+                          loading="lazy"
+                        />
+                      </a>
+                      <span class="prod-badge">New</span>
+                      <button
+                        type="button"
+                        class="wish-btn"
+                        aria-label="Add to wishlist"
+                      >
+                        <i class="fa-regular fa-heart"></i>
+                      </button>
+                    </div>
+                    <div class="prod-info">
+                      <h4 class="prod-brand">Parijaat Handicraft</h4>
+                      <p class="prod-name">
+                        <a href="javascript:void(0)">Brass Lotus Kuber Diya</a>
+                      </p>
+                      <div class="prod-price">
+                        <span class="price-now">$179</span>
+                        <span class="price-old">$209</span>
+                        <span class="price-off">(14% OFF)</span>
+                      </div>
+                      <div class="prod-btns">
+                        <button
+                          type="button"
+                          class="btn btn-outline-black"
+                          data-id="SKU-P5"
+                          data-name="Brass Lotus Kuber Diya"
+                          data-toast-title="Added to Cart"
+                          data-toast-text="Brass Lotus Kuber Diya has been added to your cart."
+                          data-toast-type="success"
+                        >
+                          Add to Cart
+                        </button>
+                        <a href="javascript:void(0)" class="btn btn-primary"
+                          >Buy Now</a
+                        >
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="swiper-slide">
+                  <article class="prod_cart">
+                    <div class="prod-img">
+                      <a href="javascript:void(0)" class="prod-link">
+                        <img
+                          src="{{ asset('assets/images/home/cat4.png') }}"
+                          alt="Brass Peacock Diya"
+                          loading="lazy"
+                        />
+                      </a>
+                      <span class="prod-badge">New</span>
+                      <button
+                        type="button"
+                        class="wish-btn"
+                        aria-label="Add to wishlist"
+                      >
+                        <i class="fa-regular fa-heart"></i>
+                      </button>
+                    </div>
+                    <div class="prod-info">
+                      <h4 class="prod-brand">Parijaat Handicraft</h4>
+                      <p class="prod-name">
+                        <a href="javascript:void(0)">Brass Peacock Diya</a>
+                      </p>
+                      <div class="prod-price">
+                        <span class="price-now">$329</span>
+                        <span class="price-old">$399</span>
+                        <span class="price-off">(18% OFF)</span>
+                      </div>
+                      <div class="prod-btns">
+                        <button
+                          type="button"
+                          class="btn btn-outline-black"
+                          data-id="SKU-P7"
+                          data-name="Brass Peacock Diya"
+                          data-toast-title="Added to Cart"
+                          data-toast-text="Brass Peacock Diya has been added to your cart."
+                          data-toast-type="success"
+                        >
+                          Add to Cart
+                        </button>
+                        <a href="javascript:void(0)" class="btn btn-primary"
+                          >Buy Now</a
+                        >
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="swiper-slide">
+                  <article class="prod_cart">
+                    <div class="prod-img">
+                      <a href="javascript:void(0)" class="prod-link">
+                        <img
+                          src="{{ asset('assets/images/home/cat1.png') }}"
+                          alt="Brass Elephant Diya Stand"
+                          loading="lazy"
+                        />
+                      </a>
+                      <button
+                        type="button"
+                        class="wish-btn"
+                        aria-label="Add to wishlist"
+                      >
+                        <i class="fa-regular fa-heart"></i>
+                      </button>
+                    </div>
+                    <div class="prod-info">
+                      <h4 class="prod-brand">Parijaat Handicraft</h4>
+                      <p class="prod-name">
+                        <a href="javascript:void(0)"
+                          >Brass Elephant Diya Stand</a
+                        >
+                      </p>
+                      <div class="prod-price">
+                        <span class="price-now">$259</span>
+                        <span class="price-old">$309</span>
+                        <span class="price-off">(16% OFF)</span>
+                      </div>
+                      <div class="prod-btns">
+                        <button
+                          type="button"
+                          class="btn btn-outline-black"
+                          data-id="SKU-P6"
+                          data-name="Brass Elephant Diya Stand"
+                          data-toast-title="Added to Cart"
+                          data-toast-text="Brass Elephant Diya Stand has been added to your cart."
+                          data-toast-type="success"
+                        >
+                          Add to Cart
+                        </button>
+                        <a href="javascript:void(0)" class="btn btn-primary"
+                          >Buy Now</a
+                        >
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="swiper-slide">
+                  <article class="prod_cart">
+                    <div class="prod-img">
+                      <a href="javascript:void(0)" class="prod-link">
+                        <img
+                          src="{{ asset('assets/images/home/cat2.png') }}"
+                          alt="Brass Aladdin Incense Burner"
+                          loading="lazy"
+                        />
+                      </a>
+                      <button
+                        type="button"
+                        class="wish-btn"
+                        aria-label="Add to wishlist"
+                      >
+                        <i class="fa-regular fa-heart"></i>
+                      </button>
+                    </div>
+                    <div class="prod-info">
+                      <h4 class="prod-brand">Parijaat Handicraft</h4>
+                      <p class="prod-name">
+                        <a href="javascript:void(0)"
+                          >Brass Aladdin Incense Burner</a
+                        >
+                      </p>
+                      <div class="prod-price">
+                        <span class="price-now">$129</span>
+                        <span class="price-old">$159</span>
+                        <span class="price-off">(19% OFF)</span>
+                      </div>
+                      <div class="prod-btns">
+                        <button
+                          type="button"
+                          class="btn btn-outline-black"
+                          data-id="SKU-P2"
+                          data-name="Brass Aladdin Incense Burner"
+                          data-toast-title="Added to Cart"
+                          data-toast-text="Brass Aladdin Incense Burner has been added to your cart."
+                          data-toast-type="success"
+                        >
+                          Add to Cart
+                        </button>
+                        <a href="javascript:void(0)" class="btn btn-primary"
+                          >Buy Now</a
+                        >
+                      </div>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="swiper-slide">
+                  <div class="view-card">
+                    <span class="view-icon" aria-hidden="true">
+                      <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                    <h4>Explore More</h4>
+                    <p>Discover our complete pooja collection.</p>
+                    <a
+                      href="javascript:void(0)"
+                      class="btn btn-primary view-btn"
+                      >View All Products</a
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="swiper-group">
+              <button type="button" class="btn-prev" aria-label="Previous">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <button type="button" class="btn-next" aria-label="Next">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="sec-cta">
+            <a href="javascript:void(0)" class="btn btn-outline-black view-btn"
+              >View All Products</a
+            >
+          </div>
+        </div>
+      </section>
 
 
         @php $craft = $sections['craft'] ?? null;

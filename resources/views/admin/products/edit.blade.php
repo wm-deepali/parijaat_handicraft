@@ -1442,6 +1442,14 @@
                                             placeholder="e.g. 2–4 days">
                                     </div>
                                 </div>
+
+                                <div class="field-group" style="grid-column:1 / -1;margin:0">
+    <label class="field-label">Capacity</label>
+    <input type="text" name="capacity" class="field-input"
+        value="{{ old('capacity', $product->capacity) }}" placeholder="e.g. 750 ml, 1.5 L">
+    <div class="field-hint">Optional — shown on the product page (bottles, jugs, pots, etc.).</div>
+</div>
+
                             </div>
                         </div>
 

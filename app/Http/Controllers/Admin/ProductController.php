@@ -225,6 +225,7 @@ class ProductController extends Controller
             'stock' => 'nullable|integer|min:0',
             'min_qty' => 'nullable|integer|min:1',
             'sku' => 'nullable|string|max:255',
+            'capacity' => 'nullable|string|max:100',
             'images.*' => 'nullable|image|max:2048',
             'tax_class_id' => 'nullable|exists:tax_classes,id',
 
@@ -285,6 +286,7 @@ class ProductController extends Controller
                 'stock' => $request->stock !== null && $request->stock !== '' ? $request->stock : 0,
                 'min_qty' => $request->min_qty !== null && $request->min_qty !== '' ? $request->min_qty : 1,
                 'delivery_time' => $request->delivery_time,
+                'capacity' => $request->filled('capacity') ? trim($request->capacity) : null,
 
                 'weight' => $request->filled('weight') ? $request->weight : null,
                 'length' => $request->filled('length') ? $request->length : null,
@@ -598,6 +600,7 @@ class ProductController extends Controller
             'stock' => 'nullable|integer|min:0',
             'min_qty' => 'nullable|integer|min:1',
             'sku' => 'nullable|string|max:255',
+            'capacity' => 'nullable|string|max:100',
             'images.*' => 'nullable|image|max:2048',
             'tax_class_id' => 'nullable|exists:tax_classes,id',
 
@@ -626,7 +629,6 @@ class ProductController extends Controller
         $tiers = $this->cleanTiers($request);
 
         DB::beginTransaction();
-
         try {
 
             $product->update([
@@ -661,6 +663,7 @@ class ProductController extends Controller
                 'stock' => $request->stock !== null && $request->stock !== '' ? $request->stock : 0,
                 'min_qty' => $request->min_qty !== null && $request->min_qty !== '' ? $request->min_qty : 1,
                 'delivery_time' => $request->delivery_time,
+                'capacity' => $request->filled('capacity') ? trim($request->capacity) : null,
 
                 'weight' => $request->filled('weight') ? $request->weight : null,
                 'length' => $request->filled('length') ? $request->length : null,

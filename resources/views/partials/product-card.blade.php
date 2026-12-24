@@ -46,6 +46,9 @@
         <p class="prod-name">
             <a href="{{ $href }}">{{ $name }}</a>
         </p>
+        @if (!empty($p['capacity']))
+            <small class="prod-capacity">{{ $p['capacity'] }}</small>
+        @endif
 
         <div class="prod-price">
             <span class="price-now">{{ $p['now'] ?? '' }}</span>

@@ -40,7 +40,11 @@
     $shareImg   = urlencode($product->display_image);
 
     $specs = collect($product->specifications ?? [])
-        ->filter(fn ($r) => filled($r['label'] ?? null) && filled($r['value'] ?? null));
+    ->filter(fn ($r) => filled($r['label'] ?? null) && filled($r['value'] ?? null));
+
+if (filled($product->capacity) && !$specs->contains(fn ($r) => strcasecmp($r['label'], 'Capacity') === 0)) {
+    $specs = $specs->prepend(['label' => 'Capacity', 'value' => $product->capacity]);
+}
 
     $accordions = [
         ['Material & Craft',     $product->material_craft],
@@ -154,6 +158,10 @@
 
                         <h1>{{ $product->name }}</h1>
 
+@if (filled($product->capacity))
+    <p class="info-capacity"><i class="fa-solid fa-flask"></i> Capacity: <b>{{ $product->capacity }}</b></p>
+@endif
+
                         <div class="info-rate">
                             @if ($product->reviews_count > 0)
                                 <span class="rate-pill"><i class="fa-solid fa-star"></i>
@@ -167,6 +175,7 @@
     <span class="info-sku">SKU: <span id="skuText">{{ $product->sku }}</span></span>
 @endif
                         </div>
+                        
 
        @if ($isRange)
     <div class="info-price-range">
