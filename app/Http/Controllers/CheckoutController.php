@@ -188,7 +188,7 @@ class CheckoutController extends Controller
             'country' => ['nullable', 'string', 'size:2', Rule::in(app(Region::class)->options()->pluck('iso2')->all())],
             'name' => 'required|string|max:255',
             'email' => 'required|email',
-            'phone' => ['required', $isIndia ? 'regex:/^[6-9]\d{9}$/' : 'regex:/^[0-9+\-\s()]{6,20}$/'],
+            'phone' => ['required', $isIndia ? 'regex:/^([6-9]\d{9}|\+(?!91)\d{7,15})$/' : 'regex:/^[0-9+\-\s()]{6,20}$/'],
             'address_line_1' => 'required|string|max:255',
             'address_line_2' => 'nullable|string|max:255',
             'state_id' => ['required', $stateExists],

@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+    @include('partials.searchable-select')
     @php
         $region = app(\App\Support\Region::class);
         $money = fn($v) => $region->format($v);
@@ -355,7 +356,7 @@
             // ── billing cities ──
             $(document).on('change', '#bState', function () {
                 var $city = $('#bCity');
-                $city.html('<option value="" hidden></option>');
+                $city.html('<option value="" hidden></option>').trigger('change.select2');
                 if (!this.value) return;
 
                 $.getJSON(PAY.cities.replace(':id', this.value)).done(function (list) {
@@ -363,8 +364,7 @@
                     $.each(list, function (_, c) {
                         html += '<option value="' + c.id + '">' + $('<i>').text(c.name).html() + '</option>';
                     });
-                    $city.html(html);
-                    if ($.fn.niceSelect) $city.niceSelect('update');
+                    $city.html(html).trigger('change.select2');
                 });
             });
 

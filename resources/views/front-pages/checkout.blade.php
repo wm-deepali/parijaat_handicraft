@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+    @include('partials.searchable-select')
     @php
         $region = app(\App\Support\Region::class);
         $money = fn($v) => $region->format($v);
@@ -98,12 +99,9 @@
                                         autocomplete="email" />
                                     <label for="cEmail">Email address</label>
                                 </div>
-                                <div class="form-group {{ $isIndia ? 'has-prefix' : '' }} s-6">
-                                    @if ($isIndia)
-                                        <span class="prefix">+91</span>
-                                    @endif
-                                    <input type="tel" id="cPhone" name="phone" value="{{ $prefPhone }}" placeholder=" "
-                                        inputmode="{{ $isIndia ? 'numeric' : 'tel' }}" maxlength="{{ $isIndia ? 10 : 20 }}"
+                                <div class="form-group s-6">
+                                    <input type="tel" id="cPhone" data-f="phone" name="phone" value="{{ $prefPhone }}"
+                                        placeholder=" " inputmode="{{ $isIndia ? 'numeric' : 'tel' }}" maxlength="20"
                                         autocomplete="{{ $isIndia ? 'tel-national' : 'tel' }}" />
                                     <label for="cPhone">Mobile number</label>
                                 </div>
@@ -153,7 +151,7 @@
                                                 <span class="addr-line">{{ $a->city?->name }}, {{ $a->state?->name }} -
                                                     {{ $a->pincode }}</span>
                                                 <span class="addr-phone"><i class="fa-solid fa-phone" aria-hidden="true"></i>
-                                                    {{ $isIndia ? '+91 ' : '' }}{{ $a->phone }}</span>
+                                                    {{ $isIndia && !str_starts_with($a->phone, '+') ? '+91 ' : '' }}{{ $a->phone }}</span>
                                             </span>
                                             <span class="radio-dot" aria-hidden="true"></span>
                                         </label>
@@ -171,20 +169,15 @@
                                                         autocomplete="name" />
                                                     <label for="a{{ $aId }}Name">Full name</label>
                                                 </div>
-                                                <div class="form-group {{ $isIndia ? 'has-prefix' : '' }} s-6">
-                                                    @if ($isIndia)
-                                                        <span class="prefix">+91</span>
-                                                    @endif
+                                                <div class="form-group s-6">
                                                     <input type="tel" id="a{{ $aId }}Phone" name="a{{ $aId }}_phone"
                                                         data-f="phone" value="{{ $a->phone }}" placeholder=" "
-                                                        inputmode="{{ $isIndia ? 'numeric' : 'tel' }}"
-                                                        maxlength="{{ $isIndia ? 10 : 20 }}"
+                                                        inputmode="{{ $isIndia ? 'numeric' : 'tel' }}" maxlength="20"
                                                         autocomplete="{{ $isIndia ? 'tel-national' : 'tel' }}" />
                                                     <label for="a{{ $aId }}Phone">Phone number</label>
                                                 </div>
                                                 <div class="form-group s-4">
-                                                    <select id="a{{ $aId }}Country" name="a{{ $aId }}_country"
-                                                        data-f="country">
+                                                    <select id="a{{ $aId }}Country" name="a{{ $aId }}_country" data-f="country">
                                                         <option value="" hidden>Select Country</option>
                                                         @foreach ($countryOptions as $rc)
                                                             <option value="{{ $rc->iso2 }}" @selected($country && $country->id === $rc->id)>{{ $rc->name }}</option>
@@ -292,14 +285,10 @@
                                                     autocomplete="name" />
                                                 <label for="nName">Full name</label>
                                             </div>
-                                            <div class="form-group {{ $isIndia ? 'has-prefix' : '' }} s-6">
-                                                @if ($isIndia)
-                                                    <span class="prefix">+91</span>
-                                                @endif
+                                            <div class="form-group s-6">
                                                 <input type="tel" id="nPhone" name="new_phone" data-f="phone"
                                                     placeholder=" " inputmode="{{ $isIndia ? 'numeric' : 'tel' }}"
-                                                    maxlength="{{ $isIndia ? 10 : 20 }}"
-                                                    autocomplete="{{ $isIndia ? 'tel-national' : 'tel' }}" />
+                                                    maxlength="20" autocomplete="{{ $isIndia ? 'tel-national' : 'tel' }}" />
                                                 <label for="nPhone">Phone number</label>
                                             </div>
                                             <div class="form-group s-4">
@@ -408,7 +397,8 @@
                                             </span>
                                             <span class="method-text">
                                                 <strong>{{ $opt['name'] }}</strong>
-                                                <small>{{ $days }} working days{{ filled($opt['note']) ? ' · ' . $opt['note'] : '' }}</small>
+                                                <small>{{ $days }} working
+                                                    days{{ filled($opt['note']) ? ' · ' . $opt['note'] : '' }}</small>
                                                 <span
                                                     class="method-price {{ $optPrice === 'Free' ? 'is-free' : '' }}">{{ $optPrice }}</span>
                                             </span>
@@ -598,7 +588,7 @@
                 });
             }
             function refreshSelect($s) {
-                if ($.fn.niceSelect) $s.niceSelect('update');   // agar site custom select plugin use karti ho
+                $s.trigger('change.select2');   // updates only the visible text
             }
 
             // Enter dabane par poora page submit na ho
@@ -614,14 +604,9 @@
             function applyCountry($f, iso) {
                 var india = iso === 'IN';
 
-                var $ph = $f.find('[data-f="phone"]'), $g = $ph.closest('.form-group');
-                $g.toggleClass('has-prefix', india);
-                $g.find('.prefix').remove();
-                if (india) $g.prepend('<span class="prefix">+91</span>');
-                $ph.attr({
-                    maxlength: india ? 10 : 20,
-                    inputmode: india ? 'numeric' : 'tel',
-                    autocomplete: india ? 'tel-national' : 'tel'
+                $f.find('[data-f="phone"]').each(function () {
+                    var iti = window.intlTelInput.getInstance(this);
+                    if (iti && !this.value) iti.setCountry(iso.toLowerCase());
                 });
 
                 var $pin = $f.find('[data-f="pin"]');
@@ -662,11 +647,17 @@
                 var $f = $(this).closest('.addr-form');
                 applyCountry($f, this.value);
                 loadStates($f, this.value);
+
+                // new address: the top mobile field follows the chosen country too
+                if ($f.closest('.addr-new').length) {
+                    applyCountry($('#cPhone').closest('.co-block'), this.value);
+                }
             });
 
             // ── cities load ──
             function loadCities($city, stateId, selected) {
                 $city.html('<option value="" hidden>Select City</option>');
+                refreshSelect($city);
                 if (!stateId) return;
 
                 return $.getJSON(CO.cities.replace(':id', stateId))
@@ -690,7 +681,6 @@
                         notify('error', 'City', 'Could not load cities. Please try again.');
                     });
             }
-
             // state badalne par us state ki cities
             $(document).on('change', '.addr-form [data-f="state"]', function () {
                 loadCities($(this).closest('.addr-form').find('[data-f="city"]'), this.value, null);
@@ -705,6 +695,27 @@
                 if (st && $city.val()) loadCities($city, st, $city.val());
             });
 
+            // ── top mobile number copies into the new address; the buyer can still change it ──
+            var $topPhone = $('#cPhone'), $shipPhone = $('#nPhone'), shipEdited = false;
+
+            function copyPhone() {
+                var from = window.intlTelInput.getInstance($topPhone[0]),
+                    to = window.intlTelInput.getInstance($shipPhone[0]);
+                if (shipEdited || !from || !to) return;
+
+                to.setCountry(from.getSelectedCountryData().iso2);
+                $shipPhone.val($topPhone.val());
+            }
+
+            $topPhone.on('input countrychange', copyPhone);
+
+            // once the buyer changes the shipping number or flag, stop overwriting it
+            $shipPhone.on('input close:countrydropdown', function () {
+                shipEdited = this.value !== '';
+            });
+
+            copyPhone();   // prefilled number on page load
+
             // ── form se address payload ──
             function readForm($s) {
                 var street = $.trim($s.find('[data-f="street"]').val());
@@ -712,7 +723,10 @@
                 return {
                     name: $.trim($s.find('[data-f="name"]').val()),
                     email: $.trim($('#cEmail').val()),
-                    phone: $.trim($s.find('[data-f="phone"]').val()),
+                    phone: (function () {
+                        var iso = $s.find('[data-f="country"]').val();
+                        return phoneValue($s.find('[data-f="phone"]')[0], iso) || phoneValue($('#cPhone')[0], iso);
+                    })(),
                     country: $s.find('[data-f="country"]').val() || null,
                     pincode: $.trim($s.find('[data-f="pin"]').val()),
                     state_id: $s.find('[data-f="state"]').val(),

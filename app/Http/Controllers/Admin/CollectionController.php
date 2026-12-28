@@ -38,10 +38,11 @@ class CollectionController extends Controller
             'name' => 'required|max:255',
             'meta_title' => 'nullable|max:255',
             'meta_description' => 'nullable',
-             'show_in_navbar' => 'nullable|boolean',
+            'show_in_navbar' => 'nullable|boolean',
+            'show_on_home' => 'nullable|boolean',
         ]);
 
-        Collection::create([
+        $collection = Collection::create([
             'name' => $request->name,
             'slug' => $request->slug
                 ? Str::slug($request->slug)
@@ -56,7 +57,12 @@ class CollectionController extends Controller
             'meta_title' => $request->meta_title,
             'meta_description' => $request->meta_description,
             'show_in_navbar' => $request->boolean('show_in_navbar'),
+            'show_on_home' => $request->boolean('show_on_home'),
         ]);
+
+        if ($request->boolean('show_on_home')) {
+            Collection::where('id', '!=', $collection->id)->update(['show_on_home' => false]);
+        }
 
         return redirect()
             ->route('admin.collections.index')
@@ -83,6 +89,7 @@ class CollectionController extends Controller
             'meta_title' => 'nullable|max:255',
             'meta_description' => 'nullable',
             'show_in_navbar' => 'nullable|boolean',
+            'show_on_home' => 'nullable|boolean',
         ]);
 
         $collection = Collection::findOrFail($id);
@@ -103,7 +110,12 @@ class CollectionController extends Controller
             'meta_title' => $request->meta_title,
             'meta_description' => $request->meta_description,
             'show_in_navbar' => $request->boolean('show_in_navbar'),
+            'show_on_home' => $request->boolean('show_on_home'),
         ]);
+
+        if ($request->boolean('show_on_home')) {
+            Collection::where('id', '!=', $collection->id)->update(['show_on_home' => false]);
+        }
 
         return redirect()
             ->route('admin.collections.index')

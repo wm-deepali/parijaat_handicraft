@@ -531,6 +531,17 @@
                                 </div>
                                 <div class="toggle-row">
                                     <div>
+                                        <div class="toggle-label">Show on Home Page</div>
+                                        <div class="toggle-sub">Show this collection's products on home</div>
+                                    </div>
+                                    <label class="switch">
+                                        <input type="hidden" name="show_on_home" value="0">
+                                        <input type="checkbox" name="show_on_home" value="1" {{ old('show_on_home', $collection->show_on_home) ? 'checked' : '' }}>
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                <div class="toggle-row">
+                                    <div>
                                         <div class="toggle-label">Status</div>
                                         <div class="toggle-sub">Visibility on storefront</div>
                                     </div>

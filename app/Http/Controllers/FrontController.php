@@ -237,6 +237,20 @@ class FrontController extends Controller
                 ];
             });
 
+        // Featured Product section : collection me tick kiye hue products
+        $featuredCollection = Collection::where('status', 1)
+            ->where('show_on_home', 1)
+            ->first();
+
+        $featuredProducts = $featuredCollection
+            ? Product::visible()
+                ->forCard()
+                ->whereHas('collections', fn($q) => $q->where('collections.id', $featuredCollection->id))
+                ->latest('id')
+                ->get()
+                ->map(fn($p) => $p->toCard())
+            : collect();
+
         return view('front-pages.home', compact(
             'banners',
             'categories',
@@ -258,7 +272,9 @@ class FrontController extends Controller
             'dealCard',
             'offerFeature',
             'offerSlides',
-            'homeCoupons'
+            'homeCoupons',
+            'featuredCollection',
+            'featuredProducts'
         ));
     }
 

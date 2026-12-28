@@ -582,8 +582,8 @@
 
 <p class="bar-copy">
     {{ $general->footer_copyright ?: '© 2017 - ' . date('Y') . ' ' . $general->brand . '. All Rights Reserved.' }}
-    Website Design &amp; Developed by
-    <a href="https://webmingo.com/" target="_blank" rel="noopener noreferrer">Web Mingo</a>
+  <!--  Website Design &amp; Developed by
+    <a href="https://webmingo.com/" target="_blank" rel="noopener noreferrer">Web Mingo</a> -->
 </p>
 
                         <ul class="bar-pay" aria-label="Accepted payments">

@@ -13,6 +13,7 @@ class Collection extends Model
         'meta_description',
         'code',
         'status',
+        'show_on_home',
         'sort_order',
         'show_in_navbar'
     ];
