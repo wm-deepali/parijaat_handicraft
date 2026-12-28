@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\NoCacheHeaders::class,
         ]);
+        
+        $middleware->validateCsrfTokens(except: ['razorpay/webhook', 'cashfree/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

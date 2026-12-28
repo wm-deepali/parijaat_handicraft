@@ -90,12 +90,11 @@ class FrontController extends Controller
                 ->map(fn($p) => $p->toCard());
         }
 
-        // home-secB : Best Sellers (collection slug: best-sellers)
+        // home-secB : Best Sellers (collection slug: best-sellers), 15 per tab
         $bestProducts = Product::visible()
             ->forCard()
             ->whereHas('collections', fn($q) => $q->where('slug', 'best-sellers'))
             ->latest('id')
-            ->limit(40)
             ->get();
 
         $toCards = fn($list) => $list->map(function ($p) {
@@ -110,7 +109,7 @@ class FrontController extends Controller
         if ($bestProducts->isNotEmpty()) {
             $bestTabs[] = [
                 'label' => 'All Bestsellers',
-                'items' => $toCards($bestProducts->take(10)),
+                'items' => $toCards($bestProducts->take(15)),
             ];
 
             // one extra tab per category that has bestsellers (max 4, biggest first)
@@ -121,7 +120,7 @@ class FrontController extends Controller
                 ->each(function ($group) use (&$bestTabs, $toCards) {
                     $bestTabs[] = [
                         'label' => $group->first()->category->name,
-                        'items' => $toCards($group->take(10)),
+                        'items' => $toCards($group->take(15)),
                     ];
                 });
         }
@@ -129,7 +128,7 @@ class FrontController extends Controller
         // home-secC : brand story
         $story = HomeStory::where('status', 1)->first();
 
-        // home-secD : Just Arrived (latest products, tabs by category)
+        // home-secD : Just Arrived (latest products, tabs by category), 15 per tab
         $newProducts = Product::visible()
             ->forCard()
             ->latest('id')
@@ -149,7 +148,7 @@ class FrontController extends Controller
         if ($newProducts->isNotEmpty()) {
             $newTabs[] = [
                 'label' => 'Recently Added',
-                'items' => $toNewCards($newProducts->take(10)),
+                'items' => $toNewCards($newProducts->take(15)),
             ];
 
             $newProducts->groupBy('category_id')
@@ -159,7 +158,14 @@ class FrontController extends Controller
                 ->each(function ($group) use (&$newTabs, $toNewCards) {
                     $newTabs[] = [
                         'label' => $group->first()->category->name,
-                        'items' => $toNewCards($group->take(10)),
+                        'items' => $toNewCards(
+                            Product::visible()
+                                ->forCard()
+                                ->where('category_id', $group->first()->category_id)
+                                ->latest('id')
+                                ->limit(15)
+                                ->get()
+                        ),
                     ];
                 });
         }
@@ -174,7 +180,7 @@ class FrontController extends Controller
 
         $affiliateLinks = AffiliateLink::active()->orderBy('sort_order')->latest('id')->limit(8)->get();
 
-        // home-secJ : recently viewed (session) - uses the existing private method
+        // home-secJ : recently viewed (session)
         $recent = $this->recentlyViewed();
 
         // home-secP / secN : editable cards
@@ -206,7 +212,7 @@ class FrontController extends Controller
             ->filter(fn($r) => $r['text'] !== '')
             ->values();
 
-        // home-secM : the live deal that ends first (next one shows automatically after it expires)
+        // home-secM : the live deal that ends first
         $deal = ProductDeal::live()
             ->whereHas('product', fn($q) => $q->visible())
             ->with(['product' => fn($q) => $q->forCard()])

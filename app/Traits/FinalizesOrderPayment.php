@@ -454,10 +454,30 @@ trait FinalizesOrderPayment
     }
 
     // Razorpay (disabled for now): uncomment when Razorpay comes back
-    // protected function finalizeRazorpayPayment(
-    //     int $orderId, string $paymentId, ?string $signature, string $triggeredBy,
-    //     ?int $customerId = null, ?Request $request = null
-    // ): ?Order {
-    //     return $this->finalizeOnlinePayment($orderId, $paymentId, 'razorpay', $triggeredBy, $customerId, $request, $signature);
-    // }
+    protected function finalizeRazorpayPayment(
+        int $orderId,
+        string $paymentId,
+        ?string $signature,
+        string $triggeredBy,
+        ?int $customerId = null,
+        ?Request $request = null
+    ): ?Order {
+        return $this->finalizeOnlinePayment($orderId, $paymentId, 'razorpay', $triggeredBy, $customerId, $request, $signature);
+    }
+
+    protected function razorpayCharge(Order $order): array
+    {
+        [$currency, $amount] = app(\App\Services\CashfreeService::class)->expectedCharge($order);
+
+        $zero = ['BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'];
+
+        $units = match (true) {
+            in_array($currency, $zero) => round($amount),
+            in_array($currency, ['KWD', 'BHD', 'OMR']) => round($amount * 100) * 10, // last digit must be 0
+            default => round($amount * 100),
+        };
+
+        return [$currency, (int) $units];
+    }
+
 }

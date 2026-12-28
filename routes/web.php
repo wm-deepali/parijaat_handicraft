@@ -78,7 +78,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\UserDashboardController;
-// use App\Http\Controllers\RazorpayWebhookController;
+use App\Http\Controllers\RazorpayWebhookController;
 use App\Http\Controllers\CashfreeWebhookController;
 
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
@@ -160,7 +160,7 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::get('/order-success/{order}', [CheckoutController::class, 'orderSuccess'])->name('order.success');
         Route::post('/user/logout', [CustomerAuthController::class, 'logout'])->name('user.logout');
 
-        // Route::post('/payment/razorpay/success', [CheckoutController::class, 'razorpaySuccess'])->name('checkout.razorpay.success');
+        Route::post('/payment/razorpay/success', [CheckoutController::class, 'razorpaySuccess'])->name('checkout.razorpay.success');
         Route::post('/payment/cashfree/verify', [CheckoutController::class, 'cashfreeVerify'])->name('checkout.cashfree.verify');
         Route::get('/payment/cashfree/return', [CheckoutController::class, 'cashfreeReturn'])->name('checkout.cashfree.return');
 
@@ -172,7 +172,7 @@ Route::middleware('maintenance.mode')->group(function () {
 
 });
 
-// Route::post('/razorpay/webhook', [RazorpayWebhookController::class, 'handle'])->name('razorpay.webhook');
+Route::post('/razorpay/webhook', [RazorpayWebhookController::class, 'handle'])->name('razorpay.webhook');
 Route::post('/cashfree/webhook', [CashfreeWebhookController::class, 'handle'])->name('cashfree.webhook');
 
 

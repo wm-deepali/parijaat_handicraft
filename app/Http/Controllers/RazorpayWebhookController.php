@@ -48,7 +48,9 @@ class RazorpayWebhookController extends Controller
                 case 'payment.captured':
                 case 'order.paid':
                     // Amount must match what we asked Razorpay to charge (same formula as placeOrder)
-                    if (isset($payment['amount']) && (int) $payment['amount'] !== (int) round($order->grand_total * 100)) {
+                    [$currency, $units] = $this->razorpayCharge($order);
+
+                    if (isset($payment['amount']) && ((int) $payment['amount'] !== $units || ($payment['currency'] ?? '') !== $currency)) {
                         \Log::warning("Razorpay webhook: amount mismatch for order {$order->id}");
                         $this->logPayment([
                             'order_id' => $order->id,

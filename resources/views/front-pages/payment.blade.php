@@ -302,8 +302,9 @@
 @endsection
 
 @push('scripts')
-    <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
-    <!-- <script src="https://checkout.razorpay.com/v1/checkout.js"></script> -->
+    @php $gateway = \App\Models\PaymentSetting::activeGateway(); @endphp
+    <script
+        src="{{ $gateway === 'razorpay' ? 'https://checkout.razorpay.com/v1/checkout.js' : 'https://sdk.cashfree.com/js/v3/cashfree.js' }}"></script>
 
     @php
         $payJs = [
@@ -318,6 +319,8 @@
             'guestAddress' => $guestAddress,      // null for logged-in users
             'siteName' => $general->site_name ?? config('app.name'),
             'codAllowed' => (bool) $codEnabled,
+            'gateway' => $gateway,
+            'razorpaySuccess' => route('checkout.razorpay.success'),
         ];
     @endphp
     <script>
@@ -407,6 +410,31 @@
                             return;
                         }
 
+                        if (method === 'razorpay') {
+                            if (!window.Razorpay) {
+                                fail('Payment service could not load. Please refresh and try again.');
+                                return;
+                            }
+
+                            new Razorpay({
+                                key: res.key_id,
+                                order_id: res.razorpay_order_id,
+                                amount: res.amount,
+                                currency: res.currency,
+                                name: PAY.siteName,
+                                prefill: res.prefill,
+                                handler: function (r) {
+                                    send(PAY.razorpaySuccess, $.extend({ order_id: res.order_id }, r))
+                                        .done(function (v) { window.location.href = v.redirect_url; })
+                                        .fail(function (xhr) { fail(errText(xhr)); });
+                                },
+                                modal: {
+                                    ondismiss: function () { fail('Payment was not completed. Please try again.'); }
+                                }
+                            }).open();
+                            return;
+                        }
+
                         if (!window.Cashfree) {
                             fail('Payment service could not load. Please refresh and try again.');
                             return;
@@ -444,7 +472,7 @@
 
             $(document).on('click', '.js-pay', function (e) {
                 e.preventDefault();
-                begin('cashfree');
+                begin(PAY.gateway);
             });
 
             $('#payForm').on('submit', function (e) {

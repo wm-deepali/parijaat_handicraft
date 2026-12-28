@@ -258,30 +258,54 @@ class AdminSettingController extends Controller
     public function paymentSettingStore(Request $request)
     {
         $validated = $request->validate([
+            'active_gateway' => 'required|in:cashfree,razorpay',
+
             'cf_test_app_id' => 'nullable|string|max:255',
             'cf_test_secret' => 'nullable|string',
             'cf_live_app_id' => 'nullable|string|max:255',
             'cf_live_secret' => 'nullable|string',
+
+            'test_key_id' => 'nullable|string|max:255',
+            'test_key_secret' => 'nullable|string',
+            'live_key_id' => 'nullable|string|max:255',
+            'live_key_secret' => 'nullable|string',
+            'test_webhook_secret' => 'nullable|string|max:255',
+            'live_webhook_secret' => 'nullable|string|max:255',
         ]);
+
+        // blank secret = keep the saved one
+        foreach (['cf_test_secret', 'cf_live_secret', 'test_key_secret', 'live_key_secret', 'test_webhook_secret', 'live_webhook_secret'] as $field) {
+            if (blank($validated[$field] ?? null)) {
+                unset($validated[$field]);
+            }
+        }
 
         $validated['live_mode'] = $request->has('live_mode');
 
-        if (
-            $validated['live_mode']
-            && (empty($validated['cf_live_app_id']) || empty($validated['cf_live_secret']))
-        ) {
-            return back()->withInput()->withErrors(['Enter the Live App ID and Secret Key before turning on Live Mode.']);
+        // the selected gateway must have keys for the selected mode
+        $mode = $validated['live_mode'] ? 'live' : 'test';
+        $required = $validated['active_gateway'] === 'razorpay'
+            ? ["{$mode}_key_id", "{$mode}_key_secret"]
+            : ["cf_{$mode}_app_id", "cf_{$mode}_secret"];
+
+        $current = PaymentSetting::first();
+
+        foreach ($required as $field) {
+            // secrets fall back to the saved value, ids must be in the form
+            $value = array_key_exists($field, $validated) ? $validated[$field] : $current?->{$field};
+
+            if (blank($value)) {
+                return back()->withInput()->withErrors([
+                    'Enter the ' . ucfirst($mode) . ' keys for ' . ucfirst($validated['active_gateway']) . ' before enabling it.',
+                ]);
+            }
         }
 
-        PaymentSetting::updateOrCreate(
-            ['id' => 1],
-            $validated
-        );
+        PaymentSetting::updateOrCreate(['id' => 1], $validated);
 
-        return back()->with(
-            'success',
-            'Payment settings saved successfully.'
-        );
+        return redirect()
+            ->route('admin.admin-setting.index', ['tab' => 'payment'])
+            ->with('success', 'Payment settings saved successfully.');
     }
 
     public function generalSettingStore(Request $request)

@@ -377,7 +377,7 @@ class CheckoutController extends Controller
         $this->normalizeCountryInput($request);
 
         $request->validate([
-            'payment_method' => 'required|in:cod,cashfree',
+            'payment_method' => ['required', Rule::in(['cod', PaymentSetting::activeGateway()])],
         ]);
 
         // admin ne enable kiya ho aur country me COD on ho
@@ -645,6 +645,45 @@ class CheckoutController extends Controller
                 ]);
             }
 
+
+            if ($request->payment_method === 'razorpay') {
+                [$keyId, $keySecret] = PaymentSetting::first()->razorpayKeys();
+
+                [$currency, $units] = $this->razorpayCharge($order);
+
+                $rzp = (new Api($keyId, $keySecret))->order->create([
+                    'receipt' => $order->order_number,
+                    'amount' => $units,
+                    'currency' => $currency,
+                ]);
+
+                $order->update(['razorpay_order_id' => $rzp['id']]);
+
+                DB::commit();
+                session()->forget('guest_checkout_address');
+
+                CartTracker::track('payment_started', $cart, [
+                    'order_number' => $order->order_number,
+                    'method' => 'razorpay',
+                    'amount' => (float) $order->grand_total,
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'order_id' => $order->id,
+                    'razorpay_order_id' => $rzp['id'],
+                    'key_id' => $keyId,
+                    'amount' => $rzp['amount'],
+                    'currency' => $rzp['currency'],
+                    'address_id' => $address->id,
+                    'prefill' => [
+                        'name' => $order->customer_name,
+                        'email' => $order->customer_email,
+                        'contact' => $order->customer_phone,
+                    ],
+                ]);
+            }
+
             /* Cashfree order (Cashfree order_id = our order_number) */
             $cf = app(CashfreeService::class);
             $cfOrder = $cf->createOrder($order);
@@ -684,86 +723,86 @@ class CheckoutController extends Controller
         }
     }
 
-    // public function razorpaySuccess(Request $request)
-    // {
-    //     $request->validate([
-    //         'order_id' => 'required|integer',
-    //         'razorpay_payment_id' => 'required',
-    //         'razorpay_order_id' => 'required',
-    //         'razorpay_signature' => 'required',
-    //     ]);
+    public function razorpaySuccess(Request $request)
+    {
+        $request->validate([
+            'order_id' => 'required|integer',
+            'razorpay_payment_id' => 'required',
+            'razorpay_order_id' => 'required',
+            'razorpay_signature' => 'required',
+        ]);
 
-    //     try {
-    //         // Sirf is customer ka order
-    //         $order = Order::where('customer_id', auth('customer')->id())
-    //             ->findOrFail($request->order_id);
+        try {
+            // Sirf is customer ka order
+            $order = Order::where('customer_id', auth('customer')->id())
+                ->findOrFail($request->order_id);
 
-    //         // Payment isi order ka hona chahiye
-    //         if ($order->razorpay_order_id !== $request->razorpay_order_id) {
-    //             return response()->json([
-    //                 'success' => false,
-    //                 'message' => 'Invalid payment details.'
-    //             ], 422);
-    //         }
+            // Payment isi order ka hona chahiye
+            if ($order->razorpay_order_id !== $request->razorpay_order_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid payment details.'
+                ], 422);
+            }
 
-    //         /* Verify Signature */
-    //         $paymentSetting = PaymentSetting::first();
+            /* Verify Signature */
+            $paymentSetting = PaymentSetting::first();
 
-    //         $keyId = $paymentSetting->live_mode
-    //             ? $paymentSetting->live_key_id
-    //             : $paymentSetting->test_key_id;
+            $keyId = $paymentSetting->live_mode
+                ? $paymentSetting->live_key_id
+                : $paymentSetting->test_key_id;
 
-    //         $keySecret = $paymentSetting->live_mode
-    //             ? $paymentSetting->live_key_secret
-    //             : $paymentSetting->test_key_secret;
+            $keySecret = $paymentSetting->live_mode
+                ? $paymentSetting->live_key_secret
+                : $paymentSetting->test_key_secret;
 
-    //         $api = new Api($keyId, $keySecret);
+            $api = new Api($keyId, $keySecret);
 
-    //         $api->utility->verifyPaymentSignature([
-    //             'razorpay_order_id' => $request->razorpay_order_id,
-    //             'razorpay_payment_id' => $request->razorpay_payment_id,
-    //             'razorpay_signature' => $request->razorpay_signature,
-    //         ]);
+            $api->utility->verifyPaymentSignature([
+                'razorpay_order_id' => $request->razorpay_order_id,
+                'razorpay_payment_id' => $request->razorpay_payment_id,
+                'razorpay_signature' => $request->razorpay_signature,
+            ]);
 
-    //         // Row lock + already-paid check inside (webhook may have won the race)
-    //         $this->finalizeRazorpayPayment(
-    //             $order->id,
-    //             $request->razorpay_payment_id,
-    //             $request->razorpay_signature,
-    //             'Customer Callback',
-    //             $order->customer_id,
-    //             $request
-    //         );
+            // Row lock + already-paid check inside (webhook may have won the race)
+            $this->finalizeRazorpayPayment(
+                $order->id,
+                $request->razorpay_payment_id,
+                $request->razorpay_signature,
+                'Customer Callback',
+                $order->customer_id,
+                $request
+            );
 
-    //         return response()->json([
-    //             'success' => true,
-    //             'redirect_url' => route('order.success', $order->id),
-    //         ]);
+            return response()->json([
+                'success' => true,
+                'redirect_url' => route('order.success', $order->id),
+            ]);
 
-    //     } catch (\Razorpay\Api\Errors\SignatureVerificationError $e) {
+        } catch (\Razorpay\Api\Errors\SignatureVerificationError $e) {
 
-    //         Log::warning('Razorpay signature failed: ' . $e->getMessage(), [
-    //             'order_id' => $request->order_id,
-    //         ]);
+            Log::warning('Razorpay signature failed: ' . $e->getMessage(), [
+                'order_id' => $request->order_id,
+            ]);
 
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Payment verification failed.'
-    //         ], 422);
+            return response()->json([
+                'success' => false,
+                'message' => 'Payment verification failed.'
+            ], 422);
 
-    //     } catch (\Exception $e) {
+        } catch (\Exception $e) {
 
-    //         Log::error('razorpaySuccess failed: ' . $e->getMessage(), [
-    //             'order_id' => $request->order_id,
-    //             'trace' => $e->getTraceAsString(),
-    //         ]);
+            Log::error('razorpaySuccess failed: ' . $e->getMessage(), [
+                'order_id' => $request->order_id,
+                'trace' => $e->getTraceAsString(),
+            ]);
 
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Unable to confirm payment. If money was deducted, please contact support.'
-    //         ], 422);
-    //     }
-    // }
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to confirm payment. If money was deducted, please contact support.'
+            ], 422);
+        }
+    }
 
 
     // Browser callback after the Cashfree popup closes: ask Cashfree if it is really paid
