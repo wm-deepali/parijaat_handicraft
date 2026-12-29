@@ -35,6 +35,26 @@
 
             $stock = (int) ($item->stockVariant->stock ?? $p->stock);
 
+            $dealNote = null;
+            $deal = \App\Models\QuantityDeal::offerFor($p, auth('customer')->id());
+
+            if ($deal) {
+                $qty = (int) $item->quantity;
+                $standard = $p->unitPriceFor($qty, (float) ($item->priceVariant->price ?? $p->price));
+                $goods = (float) $item->total - $qty * $item->addons->sum('price');
+                $diff = $standard - $deal->deal_price;
+
+                if ($diff > 0) {
+                    $dealQty = (int) round(($qty * $standard - $goods) / $diff);
+
+                    $dealNote = match (true) {
+                        $dealQty <= 0 => "Deal limit of {$deal->max_qty} pieces is used by another item in your cart",
+                        $dealQty < $qty => "Deal: {$dealQty} × " . $money($deal->deal_price) . ' + ' . ($qty - $dealQty) . ' × ' . $money($standard),
+                        default => 'Special deal price applied (up to ' . $deal->max_qty . ' pieces)',
+                    };
+                }
+            }
+
             return [
                 'id' => $item->id,
                 'pid' => $p->id,
@@ -44,6 +64,7 @@
                 'cat' => $p->subcategory?->name ?: $p->category?->name,
                 'meta' => $meta,
                 'price' => $money($unit),
+                'deal' => $dealNote,
                 'old' => $off > 0 ? $money($mrp) : null,
                 'off' => $off > 0 ? $off . '% OFF' : null,
                 'qty' => (int) $item->quantity,
@@ -160,6 +181,9 @@
                                                         <del>{{ $item['old'] }}</del><span class="item-off">{{ $item['off'] }}</span>
                                                     @endif
                                                 </div>
+                                                @if ($item['deal'])
+    <p class="item-extra"><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ $item['deal'] }}</p>
+@endif
                                                 @if ($item['extra'])
                                                     <p class="item-extra">{{ $item['extra'] }}</p>
                                                 @endif

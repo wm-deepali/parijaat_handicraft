@@ -63,15 +63,35 @@ class Cart extends Model
     /** Admin ne price/tier badla ho to cart ki lines naye price par aa jayein */
     public function refreshPrices(): void
     {
-        $this->load('items.product.priceTiers', 'items.priceVariant', 'items.addons');
+        $this->load([
+            'items' => fn($q) => $q->orderBy('id'),
+            'items.product.priceTiers',
+            'items.product.quantityDeal',
+            'items.priceVariant',
+            'items.addons',
+        ]);
+
+        $left = []; // deal units still available, per product
 
         foreach ($this->items as $item) {
             $p = $item->product;
             if (!$p)
                 continue;
 
-            $unit = $p->unitPriceFor((int) $item->quantity, (float) ($item->priceVariant->price ?? $p->price));
-            $total = $item->quantity * ($unit + $item->addons->sum('price'));
+            $qty = (int) $item->quantity;
+            $standard = $p->unitPriceFor($qty, (float) ($item->priceVariant->price ?? $p->price));
+            $goods = $qty * $standard;
+            $deal = $p->price_type !== 'range' ? $p->quantityDeal : null;
+
+            if ($deal && !$deal->isUsedBy($this->customer_id)) {
+                $left[$p->id] ??= $deal->max_qty;
+                $dealQty = min($qty, $left[$p->id]);
+                $left[$p->id] -= $dealQty;
+                $goods -= $dealQty * max(0, $standard - $deal->deal_price);
+            }
+
+            $unit = round($goods / $qty, 2); // average unit price
+            $total = round($goods + $qty * $item->addons->sum('price'), 2);
 
             if (abs($unit - (float) $item->price) > 0.0001 || abs($total - (float) $item->total) > 0.0001) {
                 $item->update(['price' => $unit, 'total' => $total]);
@@ -81,6 +101,8 @@ class Cart extends Model
 
     public function recalculateTotals()
     {
+        $this->refreshPrices();
+        
         $setting = InvoiceSetting::first();
         $country = app(Region::class)->current();
         $mode = $country->tax_handling ?? 'india_gst';          // india_gst | export | destination_vat

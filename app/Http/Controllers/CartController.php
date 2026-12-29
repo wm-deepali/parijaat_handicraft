@@ -333,7 +333,6 @@ class CartController extends Controller
         $cart = $this->currentCart();
 
         if ($cart) {
-            $cart->refreshPrices();
             $cart->recalculateTotals();
             $cart->refresh();
 
@@ -673,6 +672,7 @@ class CartController extends Controller
         $cart = $item->cart;
 
         $cart->recalculateTotals();
+        $item->refresh();
         $cart->refresh();
 
         $couponResult = $this->revalidateCoupon($cart);

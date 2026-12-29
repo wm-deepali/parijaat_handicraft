@@ -203,17 +203,18 @@ class UserDashboardController extends Controller
                 })->join(' · ');
             }
 
-            $addonsTotal = $i->addons->sum('price');
             $r = $returnsByItem->get($i->id);
 
             return [
                 'id' => $i->id,
                 'name' => $i->product_name ?? ($i->product->name ?? 'Product'),
                 'thumb' => $thumb,
-                'variant' => $variant,
+                'variant' => $i->quantity_deal_id
+                    ? trim($variant . ' · Quantity deal', ' ·')
+                    : $variant,
                 'qty' => $i->quantity,
                 'addons' => $i->addons->map(fn($a) => $a->detail . ' (' . $money($a->price) . ')')->all(),
-                'line' => $money(($i->price * $i->quantity) + $addonsTotal),
+                'line' => $money($i->total),
                 'return' => $r ? [
                     'code' => 'RET-' . str_pad($r->id, 4, '0', STR_PAD_LEFT),
                     'label' => $returnLabels[$r->status][0] ?? ucfirst($r->status),

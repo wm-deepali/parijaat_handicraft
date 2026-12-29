@@ -444,11 +444,13 @@ trait FinalizesOrderPayment
             \Log::warning("Meta CAPI dispatch failed for order {$order->id}: " . $e->getMessage());
         }
 
-        try {
-            $this->sendOrderEmails($order);
-        } catch (\Throwable $e) {
-            \Log::warning("Order emails failed for order {$order->id}: " . $e->getMessage());
-        }
+        app()->terminating(function () use ($order) {
+            try {
+                $this->sendOrderEmails($order);
+            } catch (\Throwable $e) {
+                \Log::warning("Order emails failed for order {$order->id}: " . $e->getMessage());
+            }
+        });
 
         return $order;
     }

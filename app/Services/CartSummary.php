@@ -21,7 +21,7 @@ class CartSummary
             $mrp  = (float) (($item->priceVariant->mrp ?? $item->product->mrp) ?: $unit);
 
             $totalMrp  += max($mrp, $unit) * $qty;
-            $sellTotal += $unit * $qty;
+            $sellTotal += (float) $item->total - $item->addons->sum('price') * $qty;
 
             foreach ($item->addons as $addon) {
                 if ($addon->price > 0) {

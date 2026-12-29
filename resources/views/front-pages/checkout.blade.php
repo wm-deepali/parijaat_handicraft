@@ -189,6 +189,40 @@
                 display: none;
             }
         }
+
+        .pay-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(255, 255, 255, .94);
+            font-family: "Poppins";
+        }
+
+        .pay-loader[hidden] {
+            display: none;
+        }
+
+        .pay-spin {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: paySpin .8s linear infinite;
+        }
+
+        @keyframes paySpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
     </style>
 @endpush
 
@@ -234,6 +268,12 @@
     @endphp
 
     <main>
+        <div class="pay-loader" id="payLoader" role="status" aria-live="polite" hidden>
+            <span class="pay-spin"></span>
+            <p></p>
+            <small>Please do not refresh or press back.</small>
+        </div>
+
         <section class="checkout-secA">
             <div class="container">
                 <!-- TOP : title + steps -->
@@ -816,6 +856,8 @@
             'cashfreeVerify' => route('checkout.cashfree.verify'),
             'razorpaySuccess' => route('checkout.razorpay.success'),
             'login' => route('user.login'),
+            'paymentStatus' => route('checkout.payment-status', ':id'),
+            'itemsTotal' => round((float) $cart->items->sum('total'), 2),
         ];
     @endphp
     <script>
@@ -840,9 +882,30 @@
                 busy = on;
                 $('.js-place-order').css({ pointerEvents: on ? 'none' : '', opacity: on ? .6 : '' });
             }
-            function fail(msg) { setBusy(false); notify('error', 'Payment', msg); }
+            function loader(on, text) {
+                $('#payLoader p').text(text || '');
+                $('#payLoader').prop('hidden', !on);
+            }
+            function fail(msg) { loader(false); setBusy(false); notify('error', 'Payment', msg); }
+            function go(v) { loader(true, 'Order confirmed. Redirecting...'); window.location.href = v.redirect_url; }
+
+            function checkStatus(orderId, tries) {
+                loader(true, 'Confirming your payment...');
+                function retry() {
+                    if (tries > 1) return setTimeout(function () { checkStatus(orderId, tries - 1); }, 2000);
+                    fail('Payment is not confirmed yet. If money was deducted, do not pay again. Check My Orders or contact us.');
+                }
+                $.getJSON(CO.paymentStatus.replace(':id', orderId))
+                    .done(function (r) { r.paid ? go(r) : retry(); })
+                    .fail(retry);
+            }
+
+            function confirmPayment(url, data, orderId) {
+                loader(true, 'Confirming your payment...');
+                send(url, 'POST', data).done(go).fail(function () { checkStatus(orderId, 8); });
+            }
+
             function failXhr(xhr) { fail(errText(xhr)); }
-            function go(v) { window.location.href = v.redirect_url; }
 
             $('#checkoutForm').on('submit', function (e) { e.preventDefault(); });
 
@@ -984,6 +1047,7 @@
             function pay(address) {
                 var m = method();
                 var data = $.extend({ payment_method: m, billing_same: $('#billSame').is(':checked') }, address);
+                data.seen_total = CO.itemsTotal;
                 if (!data.billing_same) {
                     $.extend(data, {
                         bill_name: $('#bName').val(), bill_address_line_1: $('#bHouse').val(),
@@ -992,12 +1056,14 @@
                     });
                 }
                 setBusy(true);
+                loader(true, 'Please wait...');
 
                 send(CO.placeOrder, 'POST', data).done(function (res) {
                     if (!res.success) return fail(res.message);
                     savedId = res.address_id || savedId;
 
                     if (m === 'cod') return go(res);
+                    loader(false);
 
                     if (m === 'razorpay') {
                         if (!window.Razorpay) return fail('Payment service could not load. Please refresh.');
@@ -1006,9 +1072,9 @@
                             amount: res.amount, currency: res.currency,
                             name: CO.siteName, prefill: res.prefill,
                             handler: function (r) {
-                                send(CO.razorpaySuccess, 'POST', $.extend({ order_id: res.order_id }, r)).done(go).fail(failXhr);
+                                confirmPayment(CO.razorpaySuccess, $.extend({ order_id: res.order_id }, r), res.order_id);
                             },
-                            modal: { ondismiss: function () { fail('Payment was not completed.'); } }
+                            modal: { ondismiss: function () { checkStatus(res.order_id, 2); } }
                         }).open();
                         return;
                     }
@@ -1016,8 +1082,10 @@
                     if (!window.Cashfree) return fail('Payment service could not load. Please refresh.');
                     Cashfree({ mode: res.mode })
                         .checkout({ paymentSessionId: res.payment_session_id, redirectTarget: '_modal' })
-                        .then(function () {
-                            send(CO.cashfreeVerify, 'POST', { order_id: res.order_id }).done(go).fail(failXhr);
+                        .then(function (result) {
+                            if (result && result.redirect) return;
+                            if (result && result.error) return checkStatus(res.order_id, 2);
+                            confirmPayment(CO.cashfreeVerify, { order_id: res.order_id }, res.order_id);
                         })
                         .catch(function () { fail('Could not open the payment window.'); });
                 }).fail(failXhr);

@@ -809,8 +809,7 @@
                                             // SKU: sku variant > snapshot sku column > product sku
                                             $sku = optional($item->skuVariant)->sku ?? ($item->sku ?? optional($item->product)->sku);
 
-                                            $addonsTotal = $item->addons->sum('price');
-                                            $lineTotal = ($item->price * $item->quantity) + $addonsTotal;
+                                            $lineTotal = $item->total;
                                         @endphp
                                         <tr>
                                             <td>
@@ -832,6 +831,13 @@
 
                                                         @if($sku)
                                                             <div class="product-sku">SKU: {{ $sku }}</div>
+                                                        @endif
+                                                        @if($item->quantity_deal_id)
+                                                            <div class="product-variant"
+                                                                style="color:var(--green);font-weight:600">
+                                                                <i class="fa fa-tag"></i> Quantity deal (unit price may be an
+                                                                average)
+                                                            </div>
                                                         @endif
 
                                                         @if($item->addons->isNotEmpty())

@@ -174,7 +174,7 @@
                                 })->join(' · ');
                             }
                             $sku = optional($item->skuVariant)->sku ?? ($item->sku ?? optional($item->product)->sku);
-                            $lineTotal = ($item->price * $item->quantity) + $item->addons->sum('price');
+                            $lineTotal = $item->total;
                         @endphp
                         <tr>
                             <td style="color:#8c9196;font-size:12px">{{ $i + 1 }}</td>

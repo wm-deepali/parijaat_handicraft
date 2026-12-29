@@ -39,12 +39,14 @@ use App\Http\Controllers\Admin\{
     OrderReportController,
     OrderReturnController,
     BulkEnquiryController,
+    QuantityDealController,
     ShippingRateController,
     AdminSettingController,
     ReturnReasonController,
     AnnouncementController,
     CouponReportController,
     NotificationController,
+    ProductImportController,
     CustomizationController,
     ProductReportController,
     CertificationController,
@@ -163,6 +165,7 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::post('/payment/razorpay/success', [CheckoutController::class, 'razorpaySuccess'])->name('checkout.razorpay.success');
         Route::post('/payment/cashfree/verify', [CheckoutController::class, 'cashfreeVerify'])->name('checkout.cashfree.verify');
         Route::get('/payment/cashfree/return', [CheckoutController::class, 'cashfreeReturn'])->name('checkout.cashfree.return');
+        Route::get('/checkout/payment-status/{id}', [CheckoutController::class, 'paymentStatus'])->name('checkout.payment-status');
 
         Route::get('/my-orders/{order}', fn() => redirect(route('dashboard') . '#tab-3'))->name('user.order-detail');
         Route::post('/orders/{order}/cancel', [UserOrderController::class, 'cancel'])->middleware('throttle:10,1')->name('user.orders.cancel');
@@ -205,11 +208,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('gifting-occasions/upload-images', [GiftingOccasionController::class, 'uploadImagesZip'])->name('gifting-occasions.images.upload');
         Route::resource('gifting-occasions', GiftingOccasionController::class);
 
-        // product routes
+        Route::controller(ProductImportController::class)->prefix('products')->name('products.')->group(function () {
+            Route::get('import', 'index')->name('import');
+            Route::get('import/sample', 'sample')->name('import.sample');
+            Route::get('import/reference/{type}', 'reference')->name('reference');
+            Route::post('import/images', 'uploadImages')->name('images.upload');
+            Route::post('import', 'store')->name('import.store');
+        });
+
         Route::get('products/subcategories/{category}', [ProductController::class, 'subcategories'])->name('products.subcategories');
         Route::get('products/category-attributes/{category}', [ProductController::class, 'categoryAttributes'])->name('products.category-attributes');
-        Route::post('/products/upload-images-zip', [ProductController::class, 'uploadImagesZip'])->name('products.images.upload');
-        Route::get('/products/import', [ProductController::class, 'import'])->name('products.import');
         Route::resource('products', ProductController::class)->names('products');
 
         Route::resource('customizations', CustomizationController::class);
@@ -256,6 +264,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('coupon-enquiries', CouponEnquiryController::class);
         Route::delete('coupon-enquiries/bulk-delete', [CouponEnquiryController::class, 'bulkDelete'])->name('coupon-enquiries.bulk-delete');
         Route::get('coupon-enquiries-export', [CouponEnquiryController::class, 'export'])->name('coupon-enquiries.export');
+
+        Route::resource('quantity-deals', QuantityDealController::class)->except(['show']);
 
         Route::get('/logout', [LogoutController::class, 'logout']);
 

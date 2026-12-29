@@ -76,6 +76,11 @@ class OrderReturn extends Model
      * Cart::recalculateTotals()), so the proportion lines up correctly.
      * Addons themselves are untaxed in this system and are added as-is.
      */
+    /**
+     * What the customer actually paid for this line (shipping not included).
+     * order_items.total already includes add-ons and any quantity deal.
+     * Coupon discount and tax are shared in proportion to the line total.
+     */
     public function getRefundableAmountAttribute(): float
     {
         $item = $this->orderItem;
@@ -85,25 +90,23 @@ class OrderReturn extends Model
             return 0;
         }
 
-        $addonsTotal = $item->addons->sum('price');
-        $itemCostWithAddons = $item->total + $addonsTotal;
-
         $itemsSum = (float) $order->items->sum('total');
 
-        if ($itemsSum <= 0 || (float) $order->tax_amount <= 0) {
-            return round($itemCostWithAddons, 2);
+        if ($itemsSum <= 0) {
+            return 0;
         }
 
-        // Item prices already include tax (items sum == subtotal + tax): don't add tax again.
-        $taxInclusive = abs($itemsSum - ((float) $order->subtotal + (float) $order->tax_amount)) < 0.05;
+        $share = (float) $item->total / $itemsSum;
+        $amount = (float) $item->total - $share * (float) $order->discount;
 
-        if ($taxInclusive) {
-            return round($itemCostWithAddons, 2);
+        // tax-inclusive: items sum == subtotal + tax, so tax is already in the price
+        $tax = (float) $order->tax_amount;
+        $taxInclusive = abs($itemsSum - ((float) $order->subtotal + $tax)) < 0.05;
+
+        if (!$taxInclusive) {
+            $amount += $share * $tax;
         }
 
-        // Item prices are ex-tax: add this item's share of the order tax.
-        $proratedTax = ($item->total / $itemsSum) * $order->tax_amount;
-
-        return round($itemCostWithAddons + $proratedTax, 2);
+        return round(max($amount, 0), 2);
     }
 }

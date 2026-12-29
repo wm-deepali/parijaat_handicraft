@@ -59,6 +59,17 @@ class CheckoutController extends Controller
             : $cartQuery->where('session_id', session()->getId())->whereNull('customer_id')->first();
 
         if (!$cart || !$cart->items()->exists()) {
+            $paid = $customer
+                ? Order::where('customer_id', $customer->id)
+                    ->where('id', session('pending_order_id'))
+                    ->where('payment_status', 'paid')
+                    ->first()
+                : null;
+
+            if ($paid) {
+                return redirect()->route('order.success', $paid->id);
+            }
+
             return redirect()->route('cart')->with('error', 'Your cart is empty.');
         }
 
@@ -477,6 +488,13 @@ class CheckoutController extends Controller
 
         if ($cart) {
             $cart->recalculateTotals();
+
+            if (abs((float) $request->input('seen_total') - (float) $cart->items()->sum('total')) > 0.01) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Prices in your cart have changed. Please refresh and check the total.',
+                ]);
+            }
         }
 
         $cart = Cart::with([
@@ -595,6 +613,10 @@ class CheckoutController extends Controller
                     'quantity' => $item->quantity,
                     'price' => $item->price,
                     'total' => $item->total,
+
+                    'quantity_deal_id' => $item->product?->quantityDeal?->isUsedBy($customer->id) === false
+                        ? $item->product->quantityDeal->id
+                        : null,
                 ]);
 
                 foreach ($item->addons as $addon) {
@@ -634,7 +656,13 @@ class CheckoutController extends Controller
                     $request->cookie('_fbc'),
                 );
 
-                $this->sendOrderEmails($order);
+                app()->terminating(function () use ($order) {
+                    try {
+                        $this->sendOrderEmails($order);
+                    } catch (\Throwable $e) {
+                        \Log::warning("Order emails failed for order {$order->id}: " . $e->getMessage());
+                    }
+                });
 
                 return response()->json([
                     'address_id' => $address->id,
@@ -658,7 +686,7 @@ class CheckoutController extends Controller
                 ]);
 
                 $order->update(['razorpay_order_id' => $rzp['id']]);
-
+                session(['pending_order_id' => $order->id]);
                 DB::commit();
                 session()->forget('guest_checkout_address');
 
@@ -687,7 +715,7 @@ class CheckoutController extends Controller
             /* Cashfree order (Cashfree order_id = our order_number) */
             $cf = app(CashfreeService::class);
             $cfOrder = $cf->createOrder($order);
-
+            session(['pending_order_id' => $order->id]);
             DB::commit();
 
             session()->forget('guest_checkout_address');
@@ -854,7 +882,7 @@ class CheckoutController extends Controller
             Log::error('cashfreeReturn failed: ' . $e->getMessage(), ['order_id' => $order->id]);
         }
 
-        return redirect()->route('payment')->with('error', 'Payment was not completed. Please try again.');
+        return redirect()->route('payment')->with('error', 'Payment is not confirmed yet. If money was deducted, do not pay again. Check My Orders or contact us.');
     }
 
     private function confirmCashfree(Order $order, CashfreeService $cf, string $by, ?Request $request = null): bool
@@ -879,6 +907,8 @@ class CheckoutController extends Controller
         $order = Order::with(['items.product', 'items.imageVariant', 'items.addons', 'state', 'city'])
             ->where('customer_id', auth('customer')->id())
             ->findOrFail($id);
+
+        session()->forget('pending_order_id');
 
         // Refresh par Purchase event dobara fire na ho
         $purchaseScript = null;
@@ -926,6 +956,26 @@ class CheckoutController extends Controller
         session()->reflash();
 
         return redirect()->route('checkout');
+    }
+
+    public function paymentStatus(Request $request, CashfreeService $cf, $id)
+    {
+        $order = Order::where('customer_id', auth('customer')->id())->findOrFail($id);
+
+        try {
+            if ($order->payment_method === 'cashfree') {
+                $this->confirmCashfree($order, $cf, 'Status Check', $request);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('paymentStatus: ' . $e->getMessage(), ['order_id' => $order->id]);
+        }
+
+        $paid = $order->refresh()->payment_status === 'paid';
+
+        return response()->json([
+            'paid' => $paid,
+            'redirect_url' => $paid ? route('order.success', $order->id) : null,
+        ]);
     }
 
 }

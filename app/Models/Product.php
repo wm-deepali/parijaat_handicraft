@@ -334,4 +334,9 @@ class Product extends Model
         return null;
     }
 
+    public function quantityDeal()
+    {
+        return $this->hasOne(QuantityDeal::class)->where('status', 1);
+    }
+
 }

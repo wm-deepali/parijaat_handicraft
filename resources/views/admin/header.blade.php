@@ -68,7 +68,8 @@
     'admin.products.*',
     'admin.product-reviews.*',
     'admin.stock.*',
-    'admin.stock-alerts.*'
+    'admin.stock-alerts.*',
+    'admin.quantity-deals.*'
 ) ? 'active' : '' }}">
             <a href="#"><i class="fa-solid fa-box"></i> Product & Inventories</a>
             <ul>
@@ -77,6 +78,7 @@
                 <li><a href="{{ route('admin.reviews.index') }}">Product Reviews</a></li>
                 <li><a href="{{ route('admin.stock.index') }}">Stock Management</a></li>
                 <li><a href="{{ route('admin.stock.alerts') }}">Stock Alerts</a></li>
+                <li><a href="{{ route('admin.quantity-deals.index') }}">Quantity Deals</a></li>
             </ul>
         </li>
 

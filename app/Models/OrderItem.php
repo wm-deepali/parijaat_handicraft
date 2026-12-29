@@ -12,6 +12,8 @@ class OrderItem extends Model
 
         'product_id',
 
+        'quantity_deal_id',
+        
         // ── Type-specific variant refs (replaces old single variant_id) ──
         'price_variant_id',
         'image_variant_id',

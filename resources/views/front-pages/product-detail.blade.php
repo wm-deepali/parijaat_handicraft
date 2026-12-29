@@ -63,6 +63,9 @@ if (filled($product->capacity) && !$specs->contains(fn ($r) => strcasecmp($r['la
 
     $arrowPrev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>';
     $arrowNext = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7" /></svg>';
+
+    $deal = \App\Models\QuantityDeal::offerFor($product, auth('customer')->id());
+$dealJs = $deal ? ['price' => $deal->deal_price, 'max' => $deal->max_qty] : null;
 @endphp
 
 @section('content')
@@ -200,6 +203,13 @@ if (filled($product->capacity) && !$specs->contains(fn ($r) => strcasecmp($r['la
         <p class="price-tax" id="priceTax">
             Inclusive of all taxes.@if ($hasDiscount) You save @money($product->mrp - $product->price).@endif
         </p>
+        @if ($deal && $deal->deal_price < $product->price)
+    <p class="info-deal" style="width:100%;margin-top:8px;color:var(--primary);font-weight:600">
+        <i class="fa-solid fa-tag"></i>
+        Special deal: @money($deal->deal_price) each for up to {{ $deal->max_qty }} pieces
+        (including any in your cart). Extra pieces at the regular price. Once per customer.
+    </p>
+@endif
     </div>
 @endif
 
@@ -1001,6 +1011,7 @@ renderGallery(DEFAULT_GALLERY);
 
         var MAX_QTY = 10;
         var TIERS = @json($tiersJs);
+        var DEAL = @json($dealJs);
         var MIN_QTY = Math.max(BASE.minQty || 1, TIERS.length ? TIERS[0].from : 1);
 
         function tierFor(qty) {
@@ -1062,7 +1073,7 @@ renderGallery(DEFAULT_GALLERY);
             var blocked = [pv, kv, iv].some(function (v) { return v && v.available === false; });
             var out = blocked || !avail || stock <= 0;
 
-            var cap = TIERS.length ? (TIERS[TIERS.length - 1].to || 9999) : 10;
+            var cap = TIERS.length ? (TIERS[TIERS.length - 1].to || 9999) : (DEAL ? 1000 : 10);
             MAX_QTY = out ? 1 : Math.max(1, Math.min(cap, stock));
 
             var qty = parseInt($(".qty-input").first().val(), 10) || MIN_QTY;
@@ -1087,6 +1098,12 @@ renderGallery(DEFAULT_GALLERY);
             var total    = cUnit * qty;
             var totalMrp = cUnitMrp * qty;
             var off = mrp > price ? Math.round((mrp - price) / mrp * 100) : 0;
+            var dealQty = 0;
+if (DEAL && !tier && conv(price) > conv(DEAL.price)) {
+    dealQty = Math.min(qty, DEAL.max);
+    total -= dealQty * (conv(price) - conv(DEAL.price));
+    off = totalMrp > total ? Math.round((totalMrp - total) / totalMrp * 100) : 0;
+}
 
             $("#priceNow").text(fmt(total));
             $("#priceOld").text(fmt(totalMrp)).toggle(off > 0);
@@ -1106,6 +1123,14 @@ renderGallery(DEFAULT_GALLERY);
                     (qty > 1 ? " (" + fmt(cUnit) + " each)" : "")
                 );
             }
+
+if (dealQty) {
+    var dealUnit = fmt(conv(DEAL.price) + addonC);
+    $("#priceTax").text("Inclusive of all taxes. You save " + fmt(totalMrp - total) + ". " +
+        (qty > dealQty
+            ? dealQty + " × " + dealUnit + " + " + (qty - dealQty) + " × " + fmt(cUnit)
+            : dealUnit + " each"));
+}
 
             var sku = kv && kv.sku ? kv.sku : (pv && pv.sku ? pv.sku : BASE.sku);
             if (sku) $("#skuText").text(sku);

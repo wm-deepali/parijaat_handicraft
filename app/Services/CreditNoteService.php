@@ -18,6 +18,7 @@ class CreditNoteService
             'order.items.skuVariant',
             'order.invoice',
             'orderReturn.order.invoice',
+            'orderReturn.order.items',
             'orderReturn.orderItem.product',
             'orderReturn.orderItem.addons',
             'orderReturn.orderItem.skuVariant',
@@ -35,7 +36,7 @@ class CreditNoteService
             $order = $refund->ndr->order;
             $items = $order->items;
 
-            $taxable = (float) $order->subtotal;
+            $taxable = max((float) $order->subtotal - (float) $order->discount, 0);
             $cgst = (float) $order->cgst_amount;
             $sgst = (float) $order->sgst_amount;
             $igst = (float) $order->igst_amount;
@@ -43,17 +44,18 @@ class CreditNoteService
             $reason = $refund->ndr->status === 'rto' ? 'RTO' : 'Cancelled (Failed Delivery)';
 
         } elseif ($refund->order_return_id) {
-            // Single returned item: proportional tax
+            // Single returned item: tax in proportion to its line total
             $orderReturn = $refund->orderReturn;
             $order = $orderReturn->order;
             $item = $orderReturn->orderItem;
             $items = collect([$item]);
 
-            $itemBase = ((float) $item->price * $item->quantity) + (float) $item->addons->sum('price');
-            $proportion = $order->subtotal > 0 ? $itemBase / (float) $order->subtotal : 0;
+            // order_items.total already includes add-ons and any quantity deal
+            $itemsSum = (float) $order->items->sum('total');
+            $proportion = $itemsSum > 0 ? (float) $item->total / $itemsSum : 0;
 
-            $taxable = $itemBase;
-            $tax = (float) $order->tax_amount * $proportion;
+            $tax = round((float) $order->tax_amount * $proportion, 2);
+            $taxable = max((float) $refund->amount - $tax, 0); // taxable + tax = refund
             $cgst = (float) $order->cgst_amount * $proportion;
             $sgst = (float) $order->sgst_amount * $proportion;
             $igst = (float) $order->igst_amount * $proportion;
@@ -64,11 +66,12 @@ class CreditNoteService
             $order = $refund->order;
             $items = $order->items;
 
-            $proportion = $order->grand_total > 0
-                ? min(1, (float) $refund->amount / (float) $order->grand_total)
+            $goodsTotal = (float) $order->grand_total - (float) $order->shipping_charge;
+            $proportion = $goodsTotal > 0
+                ? min(1, (float) $refund->amount / $goodsTotal)
                 : 1;
 
-            $taxable = (float) $order->subtotal * $proportion;
+            $taxable = max((float) $order->subtotal - (float) $order->discount, 0) * $proportion;
             $cgst = (float) $order->cgst_amount * $proportion;
             $sgst = (float) $order->sgst_amount * $proportion;
             $igst = (float) $order->igst_amount * $proportion;
