@@ -4,6 +4,192 @@
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/sass/checkout/checkout.css') }}" />
+    <style>
+        #billForm[hidden] {
+            display: none;
+        }
+
+        .checkout-secA .pm-radio {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .checkout-secA .pm-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .checkout-secA .pm-tab {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px 18px 18px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--white);
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .checkout-secA .pm-tab:hover {
+            border-color: var(--primary);
+        }
+
+        .checkout-secA .pm-icon {
+            display: grid;
+            place-items: center;
+            width: 46px;
+            height: 46px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg);
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .checkout-secA .pm-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-family: "Poppins";
+        }
+
+        .checkout-secA .pm-text strong {
+            color: var(--black);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .checkout-secA .pm-text small {
+            color: var(--text);
+            font-size: 12px;
+        }
+
+        .checkout-secA .pm .radio-dot {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            background: var(--white);
+        }
+
+        .checkout-secA .pm .radio-dot::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: var(--primary);
+            transform: scale(0);
+            transition: .3s;
+        }
+
+        .checkout-secA .pm-badge {
+            margin-top: auto;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--primary);
+            font: 600 10px/1 "Poppins";
+            text-transform: uppercase;
+            letter-spacing: .1em;
+        }
+
+        .checkout-secA #pmOnline:checked~.pm-tabs [for="pmOnline"],
+        .checkout-secA #pmCod:checked~.pm-tabs [for="pmCod"] {
+            border-color: var(--primary);
+            background: var(--bg);
+            box-shadow: rgba(149, 157, 165, .16) 0 10px 26px;
+        }
+
+        .checkout-secA #pmOnline:checked~.pm-tabs [for="pmOnline"] :is(.pm-icon, .pm-badge),
+        .checkout-secA #pmCod:checked~.pm-tabs [for="pmCod"] :is(.pm-icon, .pm-badge) {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .checkout-secA #pmOnline:checked~.pm-tabs [for="pmOnline"] .radio-dot,
+        .checkout-secA #pmCod:checked~.pm-tabs [for="pmCod"] .radio-dot {
+            border-color: var(--primary);
+        }
+
+        .checkout-secA #pmOnline:checked~.pm-tabs [for="pmOnline"] .radio-dot::after,
+        .checkout-secA #pmCod:checked~.pm-tabs [for="pmCod"] .radio-dot::after {
+            transform: scale(1);
+        }
+
+        .checkout-secA .pm-info {
+            display: none;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 16px 0 0;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg);
+            color: var(--text);
+            font: 12px/1.6 "Poppins";
+        }
+
+        .checkout-secA .pm-info>i {
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        .checkout-secA #pmOnline:checked~.pm-online,
+        .checkout-secA #pmCod:checked~.pm-cod {
+            display: flex;
+        }
+
+        .checkout-secA .pm-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .checkout-secA .pm-chips em {
+            padding: 5px 11px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            background: var(--white);
+            color: var(--black);
+            font-style: normal;
+            font-size: 11px;
+            line-height: 1;
+        }
+
+        @media (max-width: 540px) {
+            .checkout-secA .pm-tabs {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .checkout-secA .pm-tab {
+                flex-direction: row;
+                align-items: center;
+                padding: 14px 44px 14px 14px;
+            }
+
+            .checkout-secA .pm .radio-dot {
+                top: 50%;
+                right: 14px;
+                margin-top: -10px;
+            }
+
+            .checkout-secA .pm-badge {
+                display: none;
+            }
+        }
+    </style>
 @endpush
 
 @section('content')
@@ -67,11 +253,7 @@
                         </li>
                         <li class="step is-active" aria-current="step">
                             <span class="step-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
-                            <span class="step-label">Address</span>
-                        </li>
-                        <li class="step">
-                            <span class="step-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span>
-                            <span class="step-label">Payment</span>
+                            <span class="step-label">Address & Payment</span>
                         </li>
                     </ol>
                 </div>
@@ -412,19 +594,89 @@
                             </div>
                         </section>
 
-                        <!-- 4. Gift note (static: abhi order me save nahi hota) -->
+
+                        <section class="co-block pm">
+                            <div class="co-row">
+                                <h2 class="co-title"><span class="num">4</span> Choose how to pay</h2>
+                            </div>
+
+                            <input type="radio" name="payment" id="pmOnline" class="pm-radio" value="online" checked />
+                            @if ($codEnabled)
+                                <input type="radio" name="payment" id="pmCod" class="pm-radio" value="cod" />
+                            @endif
+
+                            <div class="pm-tabs" role="radiogroup" aria-label="Choose a payment method">
+                                <label for="pmOnline" class="pm-tab">
+                                    <span class="pm-icon"><i class="fa-solid fa-shield-halved"
+                                            aria-hidden="true"></i></span>
+                                    <span class="pm-text"><strong>Pay Online</strong><small>UPI, Cards, Net
+                                            Banking</small></span>
+                                    <span class="radio-dot" aria-hidden="true"></span>
+                                    <span class="pm-badge">Instant confirmation</span>
+                                </label>
+                                @if ($codEnabled)
+                                    <label for="pmCod" class="pm-tab">
+                                        <span class="pm-icon"><i class="fa-solid fa-dollar-sign" aria-hidden="true"></i></span>
+                                        <span class="pm-text"><strong>Cash on Delivery</strong><small>Pay when it
+                                                arrives</small></span>
+                                        <span class="radio-dot" aria-hidden="true"></span>
+                                        <span class="pm-badge">Pay at the door</span>
+                                    </label>
+                                @endif
+                            </div>
+
+                            <p class="pm-info pm-online">
+                                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                <span>
+                                    You will pay on our secure page. We never store your card or bank details.
+                                    <span class="pm-chips"><em>UPI</em><em>Visa</em><em>Mastercard</em><em>Net
+                                            Banking</em></span>
+                                </span>
+                            </p>
+                            @if ($codEnabled)
+                                <p class="pm-info pm-cod">
+                                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                    <span>Please keep the exact amount ready for our delivery partner.</span>
+                                </p>
+                            @endif
+                        </section>
+
+
                         <section class="co-block">
                             <div class="co-row">
-                                <h2 class="co-title"><span class="num">4</span> Gift message</h2>
-                                <p class="co-aside">Optional</p>
+                                <h2 class="co-title"><span class="num">5</span> Billing address</h2>
                             </div>
-                            <div class="fields">
-                                <div class="form-group s-12">
-                                    <input type="text" id="giftMsg" name="gift_message" placeholder=" " maxlength="120" />
-                                    <label for="giftMsg">Message for the card (optional)</label>
+                            <label class="check">
+                                <input type="checkbox" id="billSame" checked>
+                                <span>Billing address is the same as shipping address</span>
+                            </label>
+                            <div class="fields" id="billForm" hidden>
+                                <div class="form-group s-12"><input type="text" id="bName" placeholder=" "><label
+                                        for="bName">Full name</label></div>
+                                <div class="form-group s-6"><input type="text" id="bHouse" placeholder=" "><label
+                                        for="bHouse">House / Flat no.</label></div>
+                                <div class="form-group s-6"><input type="text" id="bStreet" placeholder=" "><label
+                                        for="bStreet">Street / Area</label></div>
+                                <div class="form-group s-4"><input type="text" id="bPin" placeholder=" "
+                                        maxlength="12"><label for="bPin">Postal / PIN code</label></div>
+                                <div class="form-group s-4">
+                                    <select id="bState">
+                                        <option value="" hidden></option>
+                                        @foreach ($states as $st)
+                                            <option value="{{ $st->id }}">{{ $st->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="bState">State</label>
+                                </div>
+                                <div class="form-group s-4">
+                                    <select id="bCity">
+                                        <option value="" hidden></option>
+                                    </select>
+                                    <label for="bCity">City</label>
                                 </div>
                             </div>
                         </section>
+
                     </div>
 
                     <!-- ============ SUMMARY ============ -->
@@ -495,8 +747,8 @@
                                 </p>
                             @endif
 
-                            <a href="javascript:void(0)" class="btn btn-primary place-btn js-place-order">
-                                Continue to Payment
+                            <a href="javascript:void(0)" class="btn btn-primary place-btn js-place-order pay-label">
+                                Pay Securely
                                 <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
                             </a>
 
@@ -526,8 +778,8 @@
                         <span>Total</span>
                         <strong>@money($summary['total'])</strong>
                     </div>
-                    <a href="javascript:void(0)" class="btn btn-primary js-place-order">
-                        Continue to Payment
+                    <a href="javascript:void(0)" class="btn btn-primary js-place-order pay-label">
+                        Pay Securely
                         <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
                     </a>
                 </div>
@@ -538,39 +790,39 @@
 
 @push('scripts')
     @if (!empty($beginCheckoutScript))
-        <script>
-            {!! $beginCheckoutScript !!}
-        </script>
+        <script>{!! $beginCheckoutScript !!}</script>
     @endif
+
+    @php $gateway = \App\Models\PaymentSetting::activeGateway(); @endphp
+    <script
+        src="{{ $gateway === 'razorpay' ? 'https://checkout.razorpay.com/v1/checkout.js' : 'https://sdk.cashfree.com/js/v3/cashfree.js' }}"></script>
 
     @php
         $coJs = [
             'auth' => (bool) $customer,
+            'country' => $country?->iso2,
+            'gateway' => $gateway,
+            'siteName' => config('app.name'),
+            'guest' => $customer ? null : session('guest_checkout_address'),
             'cities' => route('state.cities', ':id'),
             'states' => route('country.states', ':iso'),
             'addressStore' => route('address.store'),
             'addressUpdate' => route('address.update', ':id'),
             'changeDefault' => route('checkout.change-default-address'),
             'guestAddress' => route('checkout.guest-address'),
-            'ajaxLogin' => route('checkout.ajax-login'),
-            'ajaxRegister' => route('checkout.ajax-register'),
             'trackStep' => route('checkout.track-step'),
-            'payment' => route('payment'),
-            'login' => route('user.login'),
             'shippingMethod' => route('checkout.shipping-method'),
+            'placeOrder' => route('checkout.place-order'),
+            'cashfreeVerify' => route('checkout.cashfree.verify'),
+            'razorpaySuccess' => route('checkout.razorpay.success'),
+            'login' => route('user.login'),
         ];
     @endphp
     <script>
         $(function () {
             var CO = @json($coJs);
             var ui = window.cartUI || {};
-
-            // delivery type change: save on the cart, then reload so every price on the page is in sync
-            $(document).on('change', 'input[name="delivery"]', function () {
-                send(CO.shippingMethod, 'POST', { method: this.value })
-                    .done(function () { window.location.reload(); })
-                    .fail(function (xhr) { notify('error', 'Delivery', errText(xhr)); });
-            });
+            var wasGuest = !CO.auth, busy = false, pending = null, savedId = null;
 
             function notify(type, title, text) {
                 if (ui.notify) return ui.notify(type, title, text);
@@ -581,216 +833,246 @@
                 var j = xhr.responseJSON || {};
                 return (j.errors && Object.values(j.errors)[0][0]) || j.message || 'Something went wrong. Please try again.';
             }
-            function send(url, method, payload) {
-                return $.ajax({
-                    url: url, method: method, dataType: 'json',
-                    contentType: 'application/json', data: JSON.stringify(payload || {})
-                });
+            function send(url, method, data) {
+                return $.ajax({ url: url, method: method, dataType: 'json', contentType: 'application/json', data: JSON.stringify(data || {}) });
             }
-            function refreshSelect($s) {
-                $s.trigger('change.select2');   // updates only the visible text
+            function setBusy(on) {
+                busy = on;
+                $('.js-place-order').css({ pointerEvents: on ? 'none' : '', opacity: on ? .6 : '' });
             }
+            function fail(msg) { setBusy(false); notify('error', 'Payment', msg); }
+            function failXhr(xhr) { fail(errText(xhr)); }
+            function go(v) { window.location.href = v.redirect_url; }
 
-            // Enter dabane par poora page submit na ho
             $('#checkoutForm').on('submit', function (e) { e.preventDefault(); });
 
-            // chuna hua address ka email contact section me aa jaye
+            $(document).on('change', 'input[name="delivery"]', function () {
+                send(CO.shippingMethod, 'POST', { method: this.value })
+                    .done(function () { location.reload(); }).fail(failXhr);
+            });
+
+            // saved address changed: reload so GST and shipping match it
             $(document).on('change', 'input[name="address"]', function () {
                 var em = $(this).data('email');
                 if (em) $('#cEmail').val(em);
+                if (CO.auth && !wasGuest && this.value !== 'new') {
+                    send(CO.changeDefault, 'POST', { address_id: this.value })
+                        .done(function () { location.reload(); }).fail(failXhr);
+                }
             });
 
-            // ── country ke hisaab se phone prefix, phone/PIN length aur label ──
+            function payLabel() {
+                var cod = $('input[name="payment"]:checked').val() === 'cod';
+                var label = cod ? 'Place Order' : 'Pay Securely';
+
+                $('.pay-label').html(label + ' <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>');
+            }
+            $(document).on('change', 'input[name="payment"]', payLabel);
+            payLabel();
+
+            $('#billSame').on('change', function () { $('#billForm').prop('hidden', this.checked); });
+
+            // ── country / state / city ──
+            function options(list, label) {
+                var html = '<option value="" hidden>' + label + '</option>';
+                $.each(list, function (_, i) { html += '<option value="' + i.id + '">' + $('<i>').text(i.name).html() + '</option>'; });
+                return html;
+            }
+            function fill($s, list, label, selected) {
+                $s.html(options(list, label));
+                if (selected) $s.val(String(selected));
+                $s.trigger('change.select2');
+            }
+            function loadCities($city, stateId, selected) {
+                fill($city, [], 'Select City');
+                if (!stateId) return;
+                $.getJSON(CO.cities.replace(':id', stateId))
+                    .done(function (list) { fill($city, list, 'Select City', selected); });
+            }
+            function setPhoneCountry(el, iso) {
+                if (!el || !iso) return;
+                var iti = window.intlTelInput.getInstance(el);
+                if (!iti) return;
+
+                // a number saved with + keeps its own dial code
+                if ($.trim(el.value).charAt(0) === '+') {
+                    iti.setNumber(el.value);
+                } else {
+                    iti.setCountry(iso.toLowerCase());
+                }
+            }
+
             function applyCountry($f, iso) {
                 var india = iso === 'IN';
 
-                $f.find('[data-f="phone"]').each(function () {
-                    var iti = window.intlTelInput.getInstance(this);
-                    if (iti && !this.value) iti.setCountry(iso.toLowerCase());
-                });
+                $f.find('[data-f="phone"]').each(function () { setPhoneCountry(this, iso); });
+
+                // top mobile number follows the new-address country
+                if ($f.closest('.addr-new').length) setPhoneCountry($('#cPhone')[0], iso);
 
                 var $pin = $f.find('[data-f="pin"]');
                 $pin.attr({ maxlength: india ? 6 : 12, inputmode: india ? 'numeric' : 'text' });
                 $pin.closest('.form-group').find('label').text(india ? 'PIN code' : 'Postal code');
             }
-
-            // ── states load (country badalne par) ──
-            function loadStates($f, iso) {
-                var $state = $f.find('[data-f="state"]'), $city = $f.find('[data-f="city"]');
-
-                $state.html('<option value="" hidden>Select State</option>');
-                $city.html('<option value="" hidden>Select City</option>');
-                refreshSelect($state); refreshSelect($city);
-
-                if (!iso) return;
-
-                $.getJSON(CO.states.replace(':iso', iso))
-                    .done(function (list) {
-                        if (!list.length) {
-                            notify('error', 'State', 'No states found for this country. Please contact us.');
-                            return;
-                        }
-
-                        var html = '<option value="" hidden>Select State</option>';
-                        $.each(list, function (_, s) {
-                            html += '<option value="' + s.id + '">' + $('<i>').text(s.name).html() + '</option>';
-                        });
-                        $state.html(html);
-                        refreshSelect($state);
-                    })
-                    .fail(function () {
-                        notify('error', 'State', 'Could not load states. Please try again.');
-                    });
-            }
-
             $(document).on('change', '.addr-form [data-f="country"]', function () {
                 var $f = $(this).closest('.addr-form');
                 applyCountry($f, this.value);
-                loadStates($f, this.value);
-
-                // new address: the top mobile field follows the chosen country too
-                if ($f.closest('.addr-new').length) {
-                    applyCountry($('#cPhone').closest('.co-block'), this.value);
-                }
+                fill($f.find('[data-f="state"]'), [], 'Select State');
+                fill($f.find('[data-f="city"]'), [], 'Select City');
+                $.getJSON(CO.states.replace(':iso', this.value))
+                    .done(function (list) { fill($f.find('[data-f="state"]'), list, 'Select State'); });
             });
-
-            // ── cities load ──
-            function loadCities($city, stateId, selected) {
-                $city.html('<option value="" hidden>Select City</option>');
-                refreshSelect($city);
-                if (!stateId) return;
-
-                return $.getJSON(CO.cities.replace(':id', stateId))
-                    .done(function (list) {
-                        if (!list.length) {
-                            notify('error', 'City', 'No cities found for this state. Please contact us.');
-                            return;
-                        }
-
-                        var html = '<option value="" hidden>Select City</option>';
-                        $.each(list, function (_, c) {
-                            html += '<option value="' + c.id + '"' + (String(c.id) === String(selected) ? ' selected' : '') + '>' +
-                                $('<i>').text(c.name).html() + '</option>';
-                        });
-                        $city.html(html);
-
-                        if (selected) $city.val(String(selected));
-                        refreshSelect($city);
-                    })
-                    .fail(function () {
-                        notify('error', 'City', 'Could not load cities. Please try again.');
-                    });
-            }
-            // state badalne par us state ki cities
             $(document).on('change', '.addr-form [data-f="state"]', function () {
-                loadCities($(this).closest('.addr-form').find('[data-f="city"]'), this.value, null);
+                loadCities($(this).closest('.addr-form').find('[data-f="city"]'), this.value);
             });
-
-            // saved addresses: Edit kholne se pehle hi poori city list aa jaye (saved city selected rahegi)
+            $(document).on('change', '#bState', function () { loadCities($('#bCity'), this.value); });
             $('.addr-form').each(function () {
-                var $f = $(this),
-                    $city = $f.find('[data-f="city"]'),
-                    st = $f.find('[data-f="state"]').val();
-
-                if (st && $city.val()) loadCities($city, st, $city.val());
+                var st = $(this).find('[data-f="state"]').val(), $c = $(this).find('[data-f="city"]');
+                if (st && $c.val()) loadCities($c, st, $c.val());
             });
 
-            // ── top mobile number copies into the new address; the buyer can still change it ──
-            var $topPhone = $('#cPhone'), $shipPhone = $('#nPhone'), shipEdited = false;
-
+            // ── phone copy ──
+            var $top = $('#cPhone'), $ship = $('#nPhone'), edited = false;
             function copyPhone() {
-                var from = window.intlTelInput.getInstance($topPhone[0]),
-                    to = window.intlTelInput.getInstance($shipPhone[0]);
-                if (shipEdited || !from || !to) return;
-
-                to.setCountry(from.getSelectedCountryData().iso2);
-                $shipPhone.val($topPhone.val());
+                var a = window.intlTelInput.getInstance($top[0]), b = window.intlTelInput.getInstance($ship[0]);
+                if (edited || !a || !b) return;
+                b.setCountry(a.getSelectedCountryData().iso2);
+                $ship.val($top.val());
             }
+            $top.on('input countrychange', copyPhone);
+            $ship.on('input close:countrydropdown', function () { edited = this.value !== ''; });
+            copyPhone();
 
-            $topPhone.on('input countrychange', copyPhone);
-
-            // once the buyer changes the shipping number or flag, stop overwriting it
-            $shipPhone.on('input close:countrydropdown', function () {
-                shipEdited = this.value !== '';
-            });
-
-            copyPhone();   // prefilled number on page load
-
-            // ── form se address payload ──
             function readForm($s) {
-                var street = $.trim($s.find('[data-f="street"]').val());
-                var land = $.trim($s.find('[data-f="landmark"]').val());
+                function v(f) { return $.trim($s.find('[data-f="' + f + '"]').val()); }
+                var iso = v('country');
                 return {
-                    name: $.trim($s.find('[data-f="name"]').val()),
-                    email: $.trim($('#cEmail').val()),
-                    phone: (function () {
-                        var iso = $s.find('[data-f="country"]').val();
-                        return phoneValue($s.find('[data-f="phone"]')[0], iso) || phoneValue($('#cPhone')[0], iso);
-                    })(),
-                    country: $s.find('[data-f="country"]').val() || null,
-                    pincode: $.trim($s.find('[data-f="pin"]').val()),
-                    state_id: $s.find('[data-f="state"]').val(),
-                    city_id: $s.find('[data-f="city"]').val(),
-                    address_line_1: $.trim($s.find('[data-f="house"]').val()),
-                    // landmark ke liye alag column nahi hai, isliye street ke saath jodh dete hain
-                    address_line_2: [street, land].filter(Boolean).join(', ') || null,
+                    name: v('name'), email: $.trim($('#cEmail').val()),
+                    phone: phoneValue($s.find('[data-f="phone"]')[0], iso) || phoneValue($top[0], iso),
+                    country: iso || null, pincode: v('pin'), state_id: v('state'), city_id: v('city'),
+                    address_line_1: v('house'),
+                    address_line_2: [v('street'), v('landmark')].filter(Boolean).join(', ') || null,
                     address_type: $s.find('input[data-f="type"]:checked').val() || 'home',
                     is_default: $s.find('[data-f="default"]').is(':checked')
                 };
             }
 
-            // ── guest: address session me save, phir seedha payment page (login wahan hoga) ──
-            function guestContinue() {
-                var $b = $('.js-place-order, .addr-new .js-save-address');
-                if ($b.first().data('busy')) return;
-                $b.data('busy', true);
-
-                send(CO.guestAddress, 'POST', readForm($('.addr-new .addr-form')))
-                    .done(function () { window.location.href = CO.payment; })
-                    .fail(function (xhr) { $b.data('busy', false); notify('error', 'Address', errText(xhr)); });
+            // guest details come back after a country reload
+            if (CO.guest) {
+                var g = CO.guest, $n = $('.addr-new .addr-form');
+                $('#cEmail').val(g.email);
+                $.each({ name: g.name, phone: g.phone, pin: g.pincode, house: g.address_line_1, street: g.address_line_2 }, function (k, val) {
+                    $n.find('[data-f="' + k + '"]').val(val);
+                });
+                $n.find('[data-f="state"]').val(g.state_id).trigger('change.select2');
+                loadCities($n.find('[data-f="city"]'), g.state_id, g.city_id);
+                edited = true;
             }
 
-            // ── address save (edit) / save & deliver here (new) ──
-            // save hone par country cookie bhi us address ke country par set hoti hai, reload par header/prices usi ke aate hain
+            // apply the selected country to all phone fields on page load
+            if (CO.guest && CO.guest.phone) $top.val(CO.guest.phone);
+
+            $('[data-f="phone"]').each(function () {
+                setPhoneCountry(this, CO.country);
+            });
+
+            // ── payment ──
+            function method() {
+                return $('input[name="payment"]:checked').val() === 'cod' ? 'cod' : CO.gateway;
+            }
+
+            function pay(address) {
+                var m = method();
+                var data = $.extend({ payment_method: m, billing_same: $('#billSame').is(':checked') }, address);
+                if (!data.billing_same) {
+                    $.extend(data, {
+                        bill_name: $('#bName').val(), bill_address_line_1: $('#bHouse').val(),
+                        bill_address_line_2: $('#bStreet').val() || null, bill_pincode: $('#bPin').val(),
+                        bill_state_id: $('#bState').val(), bill_city_id: $('#bCity').val()
+                    });
+                }
+                setBusy(true);
+
+                send(CO.placeOrder, 'POST', data).done(function (res) {
+                    if (!res.success) return fail(res.message);
+                    savedId = res.address_id || savedId;
+
+                    if (m === 'cod') return go(res);
+
+                    if (m === 'razorpay') {
+                        if (!window.Razorpay) return fail('Payment service could not load. Please refresh.');
+                        new Razorpay({
+                            key: res.key_id, order_id: res.razorpay_order_id,
+                            amount: res.amount, currency: res.currency,
+                            name: CO.siteName, prefill: res.prefill,
+                            handler: function (r) {
+                                send(CO.razorpaySuccess, 'POST', $.extend({ order_id: res.order_id }, r)).done(go).fail(failXhr);
+                            },
+                            modal: { ondismiss: function () { fail('Payment was not completed.'); } }
+                        }).open();
+                        return;
+                    }
+
+                    if (!window.Cashfree) return fail('Payment service could not load. Please refresh.');
+                    Cashfree({ mode: res.mode })
+                        .checkout({ paymentSessionId: res.payment_session_id, redirectTarget: '_modal' })
+                        .then(function () {
+                            send(CO.cashfreeVerify, 'POST', { order_id: res.order_id }).done(go).fail(failXhr);
+                        })
+                        .catch(function () { fail('Could not open the payment window.'); });
+                }).fail(failXhr);
+            }
+
+            // guest: validate address, then login popup, then pay
+            function guestContinue() {
+                if (busy) return;
+                var data = readForm($('.addr-new .addr-form'));
+                setBusy(true);
+                send(CO.guestAddress, 'POST', data).done(function () {
+                    // another country: reload for its currency and shipping
+                    if (data.country && data.country !== CO.country) return location.reload();
+                    setBusy(false);
+                    pending = data;
+                    send(CO.trackStep, 'POST', { step: 'login_prompt' });
+                    var $open = $('[data-model=".login-pop"]').first();
+                    if ($open.length) $open.trigger('click'); else location.href = CO.login;
+                }).fail(failXhr);
+            }
+
+            $(document).on('click', '.login-pop .close', function () { pending = null; });
+            $(document).on('auth:success', function (e) {
+                var data = pending;
+                pending = null;
+                if (!data) return;
+                e.preventDefault();
+                CO.auth = true;
+                $('.login-pop .close').first().trigger('click');
+                pay(data);
+            });
+
             $(document).on('click', '.js-save-address', function () {
                 var $b = $(this), $s = $b.closest('.addr-form'), id = $b.data('id');
-
-                if (!CO.auth && !id) { guestContinue(); return; }   // guest + new address
-
-                if ($b.data('busy')) return;
-                $b.data('busy', true);
-
+                if (!CO.auth) return guestContinue();
                 var req = id
                     ? send(CO.addressUpdate.replace(':id', id), 'PUT', readForm($s))
                     : send(CO.addressStore, 'POST', readForm($s));
-
-                req.done(function () { window.location.reload(); })
-                    .fail(function (xhr) { $b.data('busy', false); notify('error', 'Address', errText(xhr)); });
+                req.done(function () { location.reload(); }).fail(failXhr);
             });
 
-            // ── Continue to Payment ──
             $(document).on('click', '.js-place-order', function (e) {
                 e.preventDefault();
-
-                if (!CO.auth) { guestContinue(); return; }   // login ab payment page par
+                if (busy) return;
+                if (!CO.auth) return guestContinue();
+                if (savedId) return pay({ address_id: savedId });
 
                 var val = $('input[name="address"]:checked').val();
+                if (wasGuest && val === 'new') return pay(readForm($('.addr-new .addr-form')));
+                if (!val || val === 'new') return notify('error', 'Address', 'Please save your delivery address first.');
 
-                if (!val) { notify('error', 'Address', 'Please choose a delivery address.'); return; }
-                if (val === 'new') {
-                    notify('error', 'Address', 'Please fill the new address and click "Save & deliver here".');
-                    return;
-                }
-
-                var $b = $('.js-place-order');
-                if ($b.first().data('busy')) return;
-                $b.data('busy', true);
-
+                setBusy(true);
                 send(CO.changeDefault, 'POST', { address_id: val })
-                    .done(function () { window.location.href = CO.payment; })
-                    .fail(function (xhr) { $b.data('busy', false); notify('error', 'Address', errText(xhr)); });
+                    .done(function () { pay({ address_id: val }); }).fail(failXhr);
             });
-
         });
     </script>
 @endpush

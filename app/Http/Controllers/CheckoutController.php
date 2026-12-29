@@ -923,58 +923,9 @@ class CheckoutController extends Controller
 
     public function payment()
     {
-        $customer = auth('customer')->user(); // null for guests
-        $country = app(Region::class)->current();
+        session()->reflash();
 
-        $cart = $customer
-            ? Cart::where('customer_id', $customer->id)->first()
-            : Cart::where('session_id', session()->getId())->whereNull('customer_id')->first();
-
-        if (!$cart || !$cart->items()->exists()) {
-            return redirect()->route('cart')->with('error', 'Your cart is empty.');
-        }
-
-        $guestAddress = null;
-
-        if ($customer) {
-            $address = CustomerAddress::with(['state', 'city'])
-                ->where('customer_id', $customer->id)
-                ->where('is_default', 1)
-                ->first();
-        } else {
-            $guestAddress = session('guest_checkout_address');
-            $address = $guestAddress ? $this->guestAddressModel($guestAddress) : null;
-        }
-
-        if (!$address || ($country && strcasecmp(trim((string) $address->country), $country->name) !== 0)) {
-            return redirect()->route('checkout')->with('error', 'Please choose a delivery address.');
-        }
-
-        $cart->recalculateTotals();
-        $cart->refresh();
-
-        $cart->load([
-            'items.product.images',
-            'items.product.category',
-            'items.priceVariant',
-            'items.stockVariant',
-            'items.imageVariant.images',
-            'items.addons',
-        ]);
-
-        $summary = \App\Services\CartSummary::for($cart);
-        $ship = ShippingCalculator::forCart($cart);
-
-        $states = State::when($country, fn($q) => $q->where('country_id', $country->id))
-            ->orderBy('name')
-            ->get();
-
-        $codEnabled = $this->codAllowed();
-
-        return view(
-            'front-pages.payment',
-            compact('cart', 'customer', 'address', 'guestAddress', 'states', 'summary', 'codEnabled', 'country', 'ship')
-        );
+        return redirect()->route('checkout');
     }
 
 }

@@ -98,11 +98,7 @@
                             </li>
                             <li class="step">
                                 <span class="step-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
-                                <span class="step-label">Address</span>
-                            </li>
-                            <li class="step">
-                                <span class="step-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span>
-                                <span class="step-label">Payment</span>
+                                <span class="step-label">Address & Payment</span>
                             </li>
                         </ol>
                     </div>
