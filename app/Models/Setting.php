@@ -37,7 +37,10 @@ class Setting extends Model
         'product_reviews',
         'wishlist',
         'stock_alerts',
-        'cod_enabled'
+        'cod_enabled',
+        'default_brand_id',
+        'shipping_delivery',
+        'returns_exchange',
     ];
 
     protected $casts = [

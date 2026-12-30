@@ -10,13 +10,21 @@ use Illuminate\Validation\Rule;
 
 class QuantityDealController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $deals = QuantityDeal::with(['product' => fn($q) => $q->withTrashed()->with('images')])
+            ->when($request->filled('product_id'), fn($q) => $q->where('product_id', $request->product_id))
             ->latest()
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('admin.quantity-deals.index', compact('deals'));
+        $products = Product::withTrashed()
+            ->with('variants:id,product_id,sku')
+            ->whereIn('id', QuantityDeal::select('product_id'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'sku', 'price']);
+
+        return view('admin.quantity-deals.index', compact('deals', 'products'));
     }
 
     public function create()
@@ -52,7 +60,8 @@ class QuantityDealController extends Controller
 
     private function form(QuantityDeal $deal)
     {
-        $products = Product::where('price_type', '!=', 'range')
+        $products = Product::with('variants:id,product_id,sku')
+            ->where('price_type', '!=', 'range')
             ->orderBy('name')
             ->get(['id', 'name', 'sku', 'price']);
 
@@ -75,7 +84,9 @@ class QuantityDealController extends Controller
                 },
             ],
             'deal_price' => [
-                'required', 'numeric', 'gt:0',
+                'required',
+                'numeric',
+                'gt:0',
                 function ($attr, $value, $fail) use ($product) {
                     if ($product && $value >= $product->price) {
                         $fail('Deal price must be lower than the standard price (' . $product->price . ').');

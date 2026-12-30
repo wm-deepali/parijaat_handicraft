@@ -1090,10 +1090,6 @@
                                 <div class="content-tabs">
                                     <button type="button" class="content-tab-btn active"
                                         data-tab="material_craft">Material &amp; Craft</button>
-                                    <button type="button" class="content-tab-btn" data-tab="size_dimensions">Size &amp;
-                                        Dimensions</button>
-                                    <button type="button" class="content-tab-btn" data-tab="care_instructions">Care
-                                        Instructions</button>
                                     <button type="button" class="content-tab-btn" data-tab="shipping_delivery">Shipping
                                         &amp; Delivery</button>
                                     <button type="button" class="content-tab-btn" data-tab="returns_exchange">Returns
@@ -1107,28 +1103,16 @@
                                         Craft" accordion me dikhega.</div>
                                 </div>
 
-                                <div class="content-tab-panel" data-panel="size_dimensions">
-                                    <textarea name="size_dimensions" id="size_dimensions"
-                                        class="field-textarea">{{ old('size_dimensions', $product->size_dimensions) }}</textarea>
-                                    <div class="field-hint">Ek line me ek point (height, base width, fit advice).</div>
-                                </div>
-
-                                <div class="content-tab-panel" data-panel="care_instructions">
-                                    <textarea name="care_instructions" id="care_instructions"
-                                        class="field-textarea">{{ old('care_instructions', $product->care_instructions) }}</textarea>
-                                    <div class="field-hint">Ek line me ek point (wipe with a soft dry cloth...).</div>
-                                </div>
-
                                 <div class="content-tab-panel" data-panel="shipping_delivery">
                                     <textarea name="shipping_delivery" id="shipping_delivery"
-                                        class="field-textarea">{{ old('shipping_delivery', $product->shipping_delivery) }}</textarea>
+                                        class="field-textarea">{{ old('shipping_delivery', $product->shipping_delivery ?: $defaults->shipping_delivery) }}</textarea>
                                     <div class="field-hint">Ek line me ek point. Khali chhodo to accordion detail page
                                         par nahi dikhega.</div>
                                 </div>
 
                                 <div class="content-tab-panel" data-panel="returns_exchange">
                                     <textarea name="returns_exchange" id="returns_exchange"
-                                        class="field-textarea">{{ old('returns_exchange', $product->returns_exchange) }}</textarea>
+                                        class="field-textarea">{{ old('returns_exchange', $product->returns_exchange ?: $defaults->returns_exchange) }}</textarea>
                                     <div class="field-hint">Return / exchange policy. Khali chhodo to accordion nahi
                                         dikhega.</div>
                                 </div>
@@ -1435,12 +1419,12 @@
                                         <input type="number" name="min_qty" class="field-input"
                                             value="{{ old('min_qty', $product->min_qty) }}">
                                     </div>
-                                    <div class="field-group">
-                                        <label class="field-label">Dispatch Time</label>
-                                        <input type="text" name="delivery_time" class="field-input"
-                                            value="{{ old('delivery_time', $product->delivery_time) }}"
-                                            placeholder="e.g. 2–4 days">
-                                    </div>
+                                 <div class="field-group">
+    <label class="field-label">Delivery Timeline</label>
+    <input type="text" name="delivery_time" class="field-input"
+        value="{{ old('delivery_time', $product->delivery_time ?: '15 - 20 Days') }}"
+        placeholder="e.g. 15 - 20 Days">
+</div>
                                 </div>
 
                                 <div class="field-group" style="grid-column:1 / -1;margin:0">
@@ -1592,8 +1576,6 @@
 
     CKEDITOR.config.versionCheck = false;
     CKEDITOR.replace('material_craft');
-    CKEDITOR.replace('size_dimensions');
-    CKEDITOR.replace('care_instructions');
     CKEDITOR.replace('shipping_delivery');
     CKEDITOR.replace('returns_exchange');
 

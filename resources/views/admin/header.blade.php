@@ -44,6 +44,7 @@
 
         {{-- MASTER --}}
         <li class="{{ request()->routeIs(
+    'admin.brands.*',
     'admin.categories.*',
     'admin.attributes.*',
     'admin.attribute-values.*',
@@ -54,6 +55,7 @@
 
             <a href="#"><i class="fa-solid fa-layer-group"></i> Master</a>
             <ul>
+                <li><a href="{{ route('admin.brands.index') }}">Brands</a></li>
                 <li><a href="{{ route('admin.categories.index') }}">Categories & Sub Categories</a></li>
                 <li><a href="{{ route('admin.attributes.index') }}">Attributes</a></li>
                 <li><a href="{{ route('admin.attribute-values.index') }}">Attribute Values</a></li>

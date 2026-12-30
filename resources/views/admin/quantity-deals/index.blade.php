@@ -24,6 +24,20 @@
             @endif
 
             <div class="list-card">
+                <form method="GET"
+                    style="display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--border)">
+                    <div style="width:100%;max-width:620px">
+                        <select name="product_id" class="product-search" onchange="this.form.submit()">
+                            <option value=""></option>
+                            @foreach($products as $p)
+                                @include('admin.quantity-deals._product-option', ['selected' => request('product_id')])
+                            @endforeach
+                        </select>
+                    </div>
+                    @if(request('product_id'))
+                        <a href="{{ route('admin.quantity-deals.index') }}" class="btn-cancel">Reset</a>
+                    @endif
+                </form>
                 <div style="overflow-x:auto">
                     <table class="data-table">
                         <thead>
@@ -42,7 +56,8 @@
                                     <td>
                                         <div style="display:flex;align-items:center;gap:12px">
                                             @if($d->product)
-                                                <img src="{{ $d->product->display_image }}" class="row-thumb" style="width:60px" alt="">
+                                                <img src="{{ $d->product->display_image }}" class="row-thumb" style="width:60px"
+                                                    alt="">
                                             @endif
                                             <div class="row-title">{{ $d->product?->name ?? 'Deleted product' }}</div>
                                         </div>
@@ -57,10 +72,12 @@
                                     </td>
                                     <td>
                                         <div style="display:flex;gap:6px">
-                                            <a href="{{ route('admin.quantity-deals.edit', $d->id) }}" class="action-btn edit" title="Edit">
+                                            <a href="{{ route('admin.quantity-deals.edit', $d->id) }}"
+                                                class="action-btn edit" title="Edit">
                                                 <i class="fa fa-pencil"></i>
                                             </a>
-                                            <button class="action-btn danger" title="Delete" onclick="deleteDeal({{ $d->id }})">
+                                            <button class="action-btn danger" title="Delete"
+                                                onclick="deleteDeal({{ $d->id }})">
                                                 <i class="fa fa-trash"></i>
                                             </button>
                                         </div>
@@ -69,7 +86,9 @@
                             @empty
                                 <tr>
                                     <td colspan="6">
-                                        <div class="empty-state"><h6>No Quantity Deals Yet</h6></div>
+                                        <div class="empty-state">
+                                            <h6>No Quantity Deals Yet</h6>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforelse
@@ -88,6 +107,7 @@
 </div>
 
 @include('admin.footer')
+@include('admin.quantity-deals._product-search')
 
 <script>
     function deleteDeal(id) {

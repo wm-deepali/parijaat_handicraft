@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 
 use App\Models\Brand;
+use App\Models\Setting;
 use App\Models\Country;
 use App\Models\Product;
 use App\Models\TaxClass;
@@ -117,9 +118,17 @@ class ProductController extends Controller
                 ->get();
         }
 
-        // Search
+        // Search: Name, Product SKU, Variant SKU
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $search = trim($request->search);
+
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhereHas('variants', function ($variant) use ($search) {
+                        $variant->where('sku', 'like', "%{$search}%");
+                    });
+            });
         }
 
         // Category Filter
@@ -178,7 +187,7 @@ class ProductController extends Controller
 
         return view('admin.products.create', array_merge(
             compact('categories', 'occasions', 'collections', 'brands', 'taxClasses'),
-            $this->defaultCurrencyData()
+           $this->defaultCurrencyData() + ['defaults' => Setting::first() ?? new Setting]
         ));
     }
 
@@ -267,8 +276,6 @@ class ProductController extends Controller
 
                 'short_description' => $request->short_description,
                 'material_craft' => $request->material_craft,
-                'size_dimensions' => $request->size_dimensions,
-                'care_instructions' => $request->care_instructions,
                 'shipping_delivery' => $request->shipping_delivery,
                 'returns_exchange' => $request->returns_exchange,
                 'specifications' => $this->cleanSpecifications($request),
@@ -562,7 +569,7 @@ class ProductController extends Controller
         $brands = Brand::orderBy('name')->get();
 
         $taxClasses = TaxClass::orderBy('name')->get();
-        $currencyData = $this->defaultCurrencyData();
+        $currencyData = $this->defaultCurrencyData() + ['defaults' => Setting::first() ?? new Setting];
 
         return view(
             'admin.products.edit',
@@ -643,8 +650,6 @@ class ProductController extends Controller
 
                 'short_description' => $request->short_description,
                 'material_craft' => $request->material_craft,
-                'size_dimensions' => $request->size_dimensions,
-                'care_instructions' => $request->care_instructions,
                 'shipping_delivery' => $request->shipping_delivery,
                 'returns_exchange' => $request->returns_exchange,
                 'specifications' => $this->cleanSpecifications($request),

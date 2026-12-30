@@ -48,8 +48,6 @@ if (filled($product->capacity) && !$specs->contains(fn ($r) => strcasecmp($r['la
 
     $accordions = [
         ['Material & Craft',     $product->material_craft],
-        ['Size & Dimensions',    $product->size_dimensions],
-        ['Care Instructions',    $product->care_instructions],
         ['Shipping & Delivery',  $product->shipping_delivery],
         ['Returns & Exchange',   $product->returns_exchange],
     ];

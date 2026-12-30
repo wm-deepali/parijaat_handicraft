@@ -15,6 +15,7 @@
             <a href="#gs-regional"><i class="fa-solid fa-map-pin"></i> Regional</a>
             <a href="#gs-security"><i class="fa-solid fa-shield"></i> Security</a>
             <a href="#gs-misc"><i class="fa-solid fa-toggle-on"></i> Features</a>
+            <a href="#gs-product"><i class="fa-solid fa-box"></i> Product Defaults</a>
         </div>
 
         <!-- Content -->
@@ -360,7 +361,8 @@
                     <div class="field-group">
                         <label class="field-label">Currency Symbol</label>
                         <input type="text" name="currency_symbol" class="field-input"
-                            value="{{ old('currency_symbol', $general?->currency_symbol ?? app(\App\Support\Region::class)->defaultSymbol()) }}" readonly>
+                            value="{{ old('currency_symbol', $general?->currency_symbol ?? app(\App\Support\Region::class)->defaultSymbol()) }}"
+                            readonly>
 
                     </div>
                     <div class="field-group">
@@ -438,6 +440,39 @@
                 </div>
             </div>
 
+            <hr class="section-divider">
+
+            <div class="settings-section" id="gs-product">
+                <div class="settings-section-title"><i class="fa-solid fa-box"></i> Product Defaults</div>
+                <p class="settings-section-desc">Ye content naye product mein autofill hoga. Har product par edit kar
+                    sakte hain.</p>
+
+                <div class="field-group col-full mb-3">
+                    <label class="field-label">Default Brand</label>
+                    <select name="default_brand_id" class="field-input">
+                        <option value="">— No default brand —</option>
+                        @foreach($brands as $brand)
+                            <option value="{{ $brand->id }}" @selected(old('default_brand_id', $general?->default_brand_id) == $brand->id)>
+                                {{ $brand->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field-group col-full">
+                        <label class="field-label">Shipping &amp; Delivery</label>
+                        <textarea name="shipping_delivery" id="default_shipping_delivery"
+                            class="field-textarea">{{ old('shipping_delivery', $general?->shipping_delivery) }}</textarea>
+                    </div>
+                    <div class="field-group col-full">
+                        <label class="field-label">Returns &amp; Exchange</label>
+                        <textarea name="returns_exchange" id="default_returns_exchange"
+                            class="field-textarea">{{ old('returns_exchange', $general?->returns_exchange) }}</textarea>
+                    </div>
+                </div>
+            </div>
+
         </div><!-- /settings-content -->
     </div><!-- /settings-layout -->
 
@@ -450,3 +485,10 @@
     </div>
 
 </form>
+
+<script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+<script>
+    CKEDITOR.config.versionCheck = false;
+    CKEDITOR.replace('default_shipping_delivery');
+    CKEDITOR.replace('default_returns_exchange');
+</script>

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\{
     NdrController,
     SeoController,
     BlogController,
+    BrandController,
     OrderController,
     CouponController,
     LogoutController,
@@ -192,6 +193,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::resource('/profile-setting', ProfileSettingController::class);
         Route::post('/resetpassword', [ProfileSettingController::class, 'resetPassword'])->name('reset.password');
+
+        Route::resource('brands', BrandController::class);
 
         // category routes
         Route::get('categories/import', [CategoryController::class, 'import'])->name('categories.import');

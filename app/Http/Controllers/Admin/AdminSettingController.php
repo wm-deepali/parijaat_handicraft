@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\City;
 use App\Models\State;
 use App\Models\Setting;
@@ -33,6 +34,7 @@ class AdminSettingController extends Controller
         $invoice_setting = InvoiceSetting::first();
         $taxClasses = TaxClass::orderBy('name')->get();
         $shippingMethods = ShippingMethod::orderBy('sort_order')->get();
+        $brands = Brand::where('status', 1)->orderBy('name')->get();
         $activeTab = $request->tab ?? 'general';
 
         return view(
@@ -49,6 +51,7 @@ class AdminSettingController extends Controller
                 'invoice_setting',
                 'taxClasses',
                 'shippingMethods',
+                'brands'
             )
         );
     }
@@ -337,6 +340,9 @@ class AdminSettingController extends Controller
             'favicon' => 'nullable|image|mimes:jpg,jpeg,png,ico,webp|max:1024',
             'admin_login_logo' => 'nullable|image|mimes:jpg,jpeg,png,svg,webp|max:2048',
             'admin_dashboard_logo' => 'nullable|image|mimes:jpg,jpeg,png,svg,webp|max:2048',
+            'shipping_delivery' => 'nullable|string',
+            'returns_exchange' => 'nullable|string',
+            'default_brand_id' => 'nullable|exists:brands,id',
         ]);
 
         if (
