@@ -138,7 +138,6 @@
                                 <th>ID</th>
                                 <th>Logo</th>
                                 <th>Brand Name</th>
-                                <th>Categories</th>
                                 <th>Status</th>
                                 <th style="width:90px">Actions</th>
                             </tr>
@@ -161,16 +160,6 @@
 
                                     <td>
                                         <span class="brand-name">{{ $brand->name }}</span>
-                                    </td>
-
-                                    <td>
-                                        <div class="cat-tags">
-                                            @forelse($brand->categories as $category)
-                                                <span class="cat-tag">{{ $category->name }}</span>
-                                            @empty
-                                                <span class="cat-tag-empty">No categories</span>
-                                            @endforelse
-                                        </div>
                                     </td>
 
                                     <td>
@@ -201,7 +190,7 @@
                                         <div class="empty-state">
                                             <div class="empty-icon"><i class="fa fa-building-o"></i></div>
                                             <strong style="font-size:14px;color:var(--text-primary)">No brands found</strong>
-                                            <p>Add brands and link them to categories to display on your store.</p>
+                                            <p>Add brands to display on your store.</p>
                                             <a href="{{ route('admin.brands.create') }}" class="btn-primary-dash">
                                                 <i class="fa fa-plus"></i> Add Brand
                                             </a>

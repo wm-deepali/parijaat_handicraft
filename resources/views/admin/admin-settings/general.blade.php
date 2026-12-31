@@ -488,7 +488,10 @@
 
 <script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
 <script>
-    CKEDITOR.config.versionCheck = false;
-    CKEDITOR.replace('default_shipping_delivery');
-    CKEDITOR.replace('default_returns_exchange');
+    ['default_shipping_delivery', 'default_returns_exchange'].forEach(function (id) {
+        if (CKEDITOR.instances[id]) {
+            CKEDITOR.instances[id].destroy(true); // remove any earlier instance
+        }
+        CKEDITOR.replace(id, { versionCheck: false });
+    });
 </script>

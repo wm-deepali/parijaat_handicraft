@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Models\Brand;
 use Illuminate\Support\Facades\Storage;
@@ -16,22 +15,16 @@ class BrandController extends Controller
 {
     public function index()
     {
-        $brands = Brand::with('categories')
-            ->latest()
+        $brands = Brand::latest()
             ->paginate(10);
+
         return view('admin.brands.index', compact('brands'));
     }
 
     public function create()
     {
-        $categories = Category::active()
-            ->orWhere('parent_id', 0)
-            ->orderBy('id')
-            ->get();
-
         return view(
-            'admin.brands.create',
-            compact('categories')
+            'admin.brands.create'
         );
     }
 
@@ -39,7 +32,6 @@ class BrandController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'categories' => 'required|array'
         ]);
 
         $logo = null;
@@ -54,9 +46,6 @@ class BrandController extends Controller
             'status' => $request->status ?? 1
         ]);
 
-        // Save brand categories
-        $brand->categories()->sync($request->categories);
-
         return redirect()
             ->route('admin.brands.index')
             ->with('success', 'Brand Created');
@@ -65,19 +54,10 @@ class BrandController extends Controller
     public function edit($id)
     {
         $brand = Brand::findOrFail($id);
-        $categories = Category::active()->orWhere('parent_id', 0)
-            ->orderBy('id')->get();
-
-        $selectedCategories = $brand->categories
-            ->pluck('id')
-            ->toArray();
-
         return view(
             'admin.brands.edit',
             compact(
                 'brand',
-                'categories',
-                'selectedCategories'
             )
         );
     }
@@ -86,7 +66,6 @@ class BrandController extends Controller
     {
         $request->validate([
             'name' => 'required',
-            'categories' => 'required|array'
         ]);
 
         $brand = Brand::findOrFail($id);
@@ -109,9 +88,6 @@ class BrandController extends Controller
             'logo' => $logo,
             'status' => $request->status ?? 1
         ]);
-
-        // Update category mapping
-        $brand->categories()->sync($request->categories);
 
         return redirect()
             ->route('admin.brands.index')
@@ -202,14 +178,12 @@ class BrandController extends Controller
         $headers = [
             'name',
             'logo_name',
-            'categories',
             'status'
         ];
 
         $sampleRow = [
             'Parker',
             'parker.jpg',
-            'Corporate Gifts, Diaries',
             '1'
         ];
 
@@ -235,46 +209,4 @@ class BrandController extends Controller
 
         return $response;
     }
-
-    public function downloadCategoryReference()
-    {
-        $categories = Category::orWhere('parent_id', 0)
-            ->orderBy('id')->get([
-                    'id',
-                    'name'
-                ]);
-
-        $response = new StreamedResponse(function () use ($categories) {
-
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
-                'id',
-                'category_name'
-            ]);
-
-            foreach ($categories as $category) {
-
-                fputcsv($handle, [
-                    $category->id,
-                    $category->name
-                ]);
-            }
-
-            fclose($handle);
-        });
-
-        $response->headers->set(
-            'Content-Type',
-            'text/csv'
-        );
-
-        $response->headers->set(
-            'Content-Disposition',
-            'attachment; filename=brand_category_reference.csv'
-        );
-
-        return $response;
-    }
-
 }
